@@ -45,11 +45,9 @@
   function duel() {
     const s = document.getElementById('trenches'); if (!s || !desktop()) return;
     const p = progress(s); s.style.setProperty('--p', p.toFixed(3));
-    const split = 50 - clamp((p - 0.15) / 0.55) * 24; s.querySelector('.duel-in').style.setProperty('--split', split + '%');
+    const split = 50 - clamp((p - 0.08) / 0.84) * 24; s.querySelector('.duel-in').style.setProperty('--split', split + '%');
     s.querySelector('.calm').style.setProperty('--p', clamp(p * 1.4).toFixed(3));
     s.querySelectorAll('.tile').forEach((t) => t.style.setProperty('--a', (1 + p * 5).toFixed(2) + 'px'));
-    s.querySelector('.verdict').style.setProperty('--v', clamp((p - 0.72) / 0.18).toFixed(3));
-    s.querySelector('.duel-in').style.opacity = String(1 - clamp((p - 0.72) / 0.2) * 0.8);
   }
   function stalls() {
     const s = document.getElementById('pools'), track = document.getElementById('track'); if (!s || !track) return;

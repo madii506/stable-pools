@@ -108,7 +108,7 @@
     if (have.length) {
       const avg = have.reduce((s, a) => s + Math.abs(chg(a)), 0) / have.length;
       FX.count($('#calmAvg'), avg, (v) => nf(2).format(v) + '%');
-      if (L._chaosAvg && avg > 0) $('#ratio').textContent = `The trenches moved ${nf(0).format(L._chaosAvg / avg)}× more in one hour than the Stable did in a day.`;
+      if (L._chaosAvg && avg > 0 && $('#ratio')) $('#ratio').textContent = `The trenches moved ${nf(0).format(L._chaosAvg / avg)}× more in one hour than the Stable did in a day.`;
     }
   }
 
