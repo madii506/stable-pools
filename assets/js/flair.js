@@ -20,7 +20,8 @@
     all.forEach((s, i) => { if (!s.classList.contains('band')) return; const n = document.createElement('b'); n.className = 'bnum'; n.setAttribute('aria-hidden', 'true'); n.textContent = String(i + 1).padStart(2, '0'); s.prepend(n); bands.push(s); });
     if (RM) return;
     let queued = false;
-    const paint = () => { queued = false; for (const b of bands) { const r = b.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; b.firstElementChild.style.transform = `translate3d(0,${(r.top * -0.22).toFixed(1)}px,0)`; } };
+    const fin = document.getElementById('end');
+    const paint = () => { queued = false; for (const b of bands) { const r = b.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; b.firstElementChild.style.transform = `translate3d(0,${(r.top * -0.22).toFixed(1)}px,0)`; b.style.setProperty('--bt', r.top.toFixed(0)); } if (fin) fin.style.setProperty('--bt', fin.getBoundingClientRect().top.toFixed(0)); };
     addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(paint); } }, { passive: true }); paint();
   }
 
@@ -50,5 +51,23 @@
     new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); l.classList.add('first'); setTimeout(() => l.classList.remove('first'), 4200); }, { rootMargin: '0px 0px -15% 0px' }).observe(l);
   }
 
-  document.addEventListener('DOMContentLoaded', () => { rail(); numerals(); rails(); kicks(); glossCycle(); board(); });
+  // gold bars, silver, oil drums and dollar coins drifting behind every band and the finish, kept to the edges
+  function floaters() {
+    if (RM) return;
+    const IMG = ['gold', 'silver', 'oil', 'coin'];
+    let seed = 11; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    $$('main > section.band, #end').forEach((h, hi) => {
+      const box = document.createElement('div'); box.className = 'floaters'; box.setAttribute('aria-hidden', 'true');
+      const n = h.id === 'end' ? 8 : 4;
+      for (let i = 0; i < n; i++) {
+        const im = document.createElement('img'); im.src = `assets/img/${IMG[(hi + i) % 4]}.webp`; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+        const left = i % 2 ? 80 + rnd() * 16 : 2 + rnd() * 14;
+        im.style.cssText = `left:${left.toFixed(1)}%;top:${(6 + rnd() * 82).toFixed(1)}%;--s:${(30 + rnd() * 44).toFixed(0)}px;--d:${(6 + rnd() * 7).toFixed(1)}s;--dl:${(-rnd() * 8).toFixed(1)}s;--k:${(0.05 + rnd() * 0.12).toFixed(3)};--r:${(rnd() * 36 - 18).toFixed(0)}deg;--o:${(0.14 + rnd() * 0.16).toFixed(2)}`;
+        box.appendChild(im);
+      }
+      h.appendChild(box);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => { rail(); numerals(); rails(); kicks(); glossCycle(); board(); floaters(); });
 })();

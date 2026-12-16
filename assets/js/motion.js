@@ -61,7 +61,7 @@
   }), { rootMargin: '0px 0px -8% 0px' });
   M.scan = (root = document) => {
     if (RM) return;
-    $$('h2, .tag.big, .stall .info h3, .risk h3, .paper-top h3, .lempty b', root).forEach((el) => { if (!el.dataset.split) { split(el); io.observe(el); } });
+    $$('h2, .tag.big, .fin-sub, .stall .info h3, .risk h3, .paper-top h3, .lempty b', root).forEach((el) => { if (!el.dataset.split) { split(el); io.observe(el); } });
     $$('.kick', root).forEach((el) => { if (!el.dataset.obs) { el.dataset.obs = 1; io.observe(el); } });
     $$('.prows dd, .wstat b, .crow .v b', root).forEach((el) => { if (!el.dataset.obs && !el.children.length && /\d/.test(el.textContent)) { el.dataset.obs = 1; el.setAttribute('data-cnt', ''); io.observe(el); } });
     $$('.rtable, .risk-grid, .qs, .paper-grid, .calmrows, .tiles, .lockrows, .intro-pts, .lfilter, .gloss, .cvrows, .seg', root).forEach((el) => { if (!el.classList.contains('stag')) { el.classList.add('stag'); [...el.children].forEach((c, i) => c.style.setProperty('--si', i)); io.observe(el); } });
@@ -170,6 +170,7 @@
   function herds() {
     const add = (sel, n, op) => { const host = document.querySelector(sel); if (!host) return; const h = document.createElement('div'); h.className = 'herd herd-bg'; h.setAttribute('aria-hidden', 'true'); h.style.setProperty('--op', op); for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.className = 'sprite s' + (i + 1); h.appendChild(s); } host.appendChild(h); };
     add('#payday', 3, 0.22); add('#ledger', 2, 0.16); add('#risks', 3, 0.18);
+    add('#arb', 2, 0.14); add('#live', 2, 0.13); add('#status', 2, 0.12); add('#lock', 3, 0.15); add('#words', 2, 0.12); add('#faq', 3, 0.16); add('#papers', 2, 0.12);
   }
 
   M.start = () => {
