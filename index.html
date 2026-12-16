@@ -67,14 +67,14 @@
         <h2>An hour is a lifetime.</h2>
         <p class="note">Trending Solana coins on Jupiter right now (unverified, under $50M). Their move in the last hour.</p>
         <div class="tiles" id="tiles"></div>
-        <div class="avg"><b class="mono" id="chaosAvg">—</b><span>average move in one hour</span></div>
+        <div class="avg"><b class="mono" id="chaosAvg" data-odo>—</b><span>average move in one hour</span></div>
       </div>
       <div class="side calm">
         <p class="kick mono">The Stable · live</p>
         <h2>A day is a day.</h2>
         <p class="note">The four assets $STABLE pays in. Their move in the last 24 hours.</p>
         <div class="calmrows" id="calm"></div>
-        <div class="avg"><b class="mono" id="calmAvg">—</b><span>average move in one day</span></div>
+        <div class="avg"><b class="mono" id="calmAvg" data-odo>—</b><span>average move in one day</span></div>
       </div>
     </div>
     <div class="verdict" id="verdict"><span>Same chain.</span><span>Different animal.</span><em class="mono" id="ratio"></em></div>
@@ -176,10 +176,10 @@
           <div class="rcol"><span class="mono" id="rbBl">Gold side</span><div class="rbar b"><i id="rbB0"></i><i class="after" id="rbB1"></i></div><b class="mono" id="rvB">—</b></div>
         </div>
         <dl class="arb-num">
-          <div><dt>Arbitrage trade</dt><dd class="mono" id="arbVol">—</dd></div>
+          <div><dt>Arbitrage trade</dt><dd class="mono" id="arbVol" data-odo>—</dd></div>
           <div><dt>Fee into the pool</dt><dd class="mono" id="arbFee">—</dd></div>
           <div><dt>Raydium's 16%</dt><dd class="mono" id="arbRay">—</dd></div>
-          <div><dt>To holders, in the asset</dt><dd class="mono big" id="arbHold">—</dd></div>
+          <div><dt>To holders, in the asset</dt><dd class="mono big" id="arbHold" data-odo>—</dd></div>
           <div><dt>Burned, as $STABLE</dt><dd class="mono" id="arbBurn">—</dd></div>
         </dl>
       </div>
@@ -207,7 +207,7 @@
       <div class="calc-out">
         <div class="per" role="tablist"><button class="on" data-per="1">Day</button><button data-per="7">Week</button><button data-per="30">Month</button></div>
         <div class="payrows" id="payrows"></div>
-        <div class="paytotal"><span>Total</span><b class="mono" id="payTotal">—</b><em id="payShare"></em></div>
+        <div class="paytotal"><span>Total</span><b class="mono" id="payTotal" data-odo>—</b><em id="payShare"></em></div>
         <p class="paybrn mono" id="payBurn"></p>
       </div>
     </div>
@@ -364,8 +364,6 @@
       <details><summary>Is the oil real oil?</summary><p>It's USOon, a token that tracks the United States Oil Fund (USO), which holds WTI crude futures, not barrels. Silver is SLVon, tracking the iShares Silver Trust, which holds silver bars. Gold is XAUt0: one token is one troy ounce of physical gold. Dollars are USDC.</p></details>
       <details><summary>Can an issuer freeze a payout?</summary><p>Tether, Ondo and Circle keep freeze authority on their tokens, as regulated issuers do on Solana. The Papers section shows each token's authorities and pause state, read live from the chain.</p></details>
       <details><summary>Are the numbers on this site real?</summary><p>Prices come from Jupiter, token data from Solana and Jupiter, and pool data from Raydium's API and the chain. Where a number doesn't exist yet, such as a pool before it's created, the site shows a dash.</p></details>
-      <details><summary>Who is the operator?</summary><p>One wallet that holds the four Raydium Fee Keys, harvests the fees and signs payout rounds and burns. Its address is published here at launch, and everything it signs is on chain.</p></details>
-      <details><summary>Is this an investment?</summary><p>No. It's a memecoin with a payout mechanic. Payouts depend on trading and can be zero. This isn't financial advice.</p></details>
     </div>
   </div>
 </section>
@@ -373,9 +371,8 @@
 <!-- ============ FINISH ============ -->
 <section class="finish" id="end">
   <div class="finish-bg"><img src="assets/img/run.webp" alt="" loading="lazy" width="2048" height="688"></div>
-  <div class="herd" aria-hidden="true"><i class="sprite s1"></i><i class="sprite s2"></i><i class="sprite s3"></i></div>
+  <div class="herd" aria-hidden="true"><i class="sprite s1"></i><i class="sprite s2"></i><i class="sprite s3"></i><i class="sprite s4"></i><i class="sprite s5"></i></div>
   <div class="finish-in">
-    <h2 class="tag big">The only stable thing<br>in the trenches.</h2>
     <div class="cta" id="endCta"><a class="btn" href="#top">Back to the top</a><a class="btn ghost" href="#wallet">Check a wallet</a></div>
     <div class="ca" id="caBox2"></div>
   </div>
@@ -391,6 +388,7 @@
 <script src="assets/js/wallet.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/more.js"></script>
+<script src="assets/js/flair.js"></script>
 <script type="module" src="assets/js/stage3d.js"></script>
 </body>
 </html>
