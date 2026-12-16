@@ -95,7 +95,22 @@
   FX.tick = onScroll;
 
   // ---- count-up numbers: el.dataset.to (number), el.dataset.fmt (function name on FX.fmt)
+  // odometer: digits roll like a counter (elements marked data-odo); everything else tweens its text
+  const DIG = '0123456789';
+  FX.odo = (el, text) => {
+    let box = el.firstElementChild; const shape = text.replace(/[0-9]/g, '0');
+    if (!box || !box.classList.contains('odo') || box.dataset.shape !== shape) {
+      el.innerHTML = `<span class="odo" data-shape="${shape.replace(/"/g, '')}" aria-hidden="true">` + [...text].map((ch) => (/[0-9]/.test(ch)
+        ? `<span class="od"><span class="od-g">0</span><span class="od-s">${[...DIG].map((d) => `<i>${d}</i>`).join('')}</span></span>`
+        : `<span class="od-c">${ch === ' ' ? '&nbsp;' : ch.replace(/[<>&"]/g, '')}</span>`)).join('') + '</span>';
+      box = el.firstElementChild; void box.offsetWidth; // start every column at 0 so the first value rolls in
+    }
+    el.setAttribute('aria-label', text);
+    const cols = box.querySelectorAll('.od-s'); let k = 0;
+    for (const ch of text) if (/[0-9]/.test(ch)) { const st = cols[k].style; st.transitionDelay = (k * 38) + 'ms'; st.transform = `translateY(${-Number(ch) * 10}%)`; k++; }
+  };
   FX.count = (el, to, fmt, ms = 900) => {
+    if (el.hasAttribute('data-odo') && !RM && isFinite(to)) { el.dataset.v = to; FX.odo(el, fmt(to)); return; }
     const from = Number(el.dataset.v || 0); el.dataset.v = to;
     if (RM || !isFinite(from) || !isFinite(to)) { el.textContent = fmt(to); return; }
     const t0 = performance.now();

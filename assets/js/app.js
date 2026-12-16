@@ -47,7 +47,7 @@
           <p class="kick mono">Pool ${i + 1} of 4 · STABLE / ${a.sym}</p>
           <h3>${a.name}</h3>
           <p class="what">${a.what}</p>
-          <div class="px"><b class="mono" data-price="${a.key}">${DASH}</b><span class="mono" data-chg="${a.key}"></span><em>live · Jupiter</em></div>
+          <div class="px"><b class="mono" data-price="${a.key}" data-odo>${DASH}</b><span class="mono" data-chg="${a.key}"></span><em>live · Jupiter</em></div>
           <dl class="facts">
             <div><dt>Paid in</dt><dd>${a.sym} · ${a.issuer}</dd></div>
             <div><dt>Fee tier</dt><dd>${nf(0).format(C.poolFeePct)}% · ${keepPct}% stays locked</dd></div>

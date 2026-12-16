@@ -28,7 +28,7 @@
   // ---------- converter
   function conv() {
     const box = $('#cvRows'); if (!box) return;
-    box.innerHTML = A.map((a) => `<div class="cvrow" style="--tint:${a.tint}"><img src="${a.img}" alt=""><div><h4>${a.name}</h4><p class="mono" data-cvr="${a.key}">—</p></div><b class="mono" data-cv="${a.key}">—</b></div>`).join('');
+    box.innerHTML = A.map((a) => `<div class="cvrow" style="--tint:${a.tint}"><img src="${a.img}" alt=""><div><h4>${a.name}</h4><p class="mono" data-cvr="${a.key}">—</p></div><b class="mono" data-cv="${a.key}" data-odo>—</b></div>`).join('');
     const paint = () => {
       const sol = Math.max(0, Number($('#cvAmt').value) || 0); const s = L.sol;
       for (const a of A) {
@@ -95,6 +95,7 @@
   }
 
   // ---------- launch board
+  let boardKey = '';
   const okSvg = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>';
   function paintBoard() {
     const list = $('#slist'); if (!list) return;
@@ -115,7 +116,8 @@
     const burned = led.filter((r) => r.kind === 'burn').reduce((s2, r) => s2 + r.burned / 10 ** (r.dec || 0), 0);
     steps.push(['First $STABLE burn on chain', burned > 0, burned > 0 ? big(burned) + ' $STABLE burned so far' : 'No burns yet']);
     const done = steps.filter((s) => s[1]).length;
-    list.innerHTML = steps.map(([t, ok, d], i) => `<li class="${ok ? 'ok' : ''}" style="--si:${i}"><span class="ic">${ok ? okSvg : '<i></i>'}</span><div><b>${t}</b><small class="mono">${d}</small></div></li>`).join('');
+    const html = steps.map(([t, ok, d], i) => `<li class="${ok ? 'ok' : ''}" style="--si:${i}"><span class="ic">${ok ? okSvg : '<i></i>'}</span><div><b>${t}</b><small class="mono">${d}</small></div></li>`).join('');
+    if (html !== boardKey) { boardKey = html; list.innerHTML = html; } // repaint only when a line changed, so rows don't replay their entrance
     $('#sbarFill').style.width = (done / steps.length * 100) + '%'; $('#sbarTxt').textContent = `${done} of ${steps.length} done`;
   }
 

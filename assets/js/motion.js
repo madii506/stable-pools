@@ -109,8 +109,11 @@
     const mk = (y) => ({ x: Math.random() * W, y: y == null ? Math.random() * H : y, r: 0.4 + Math.random() * 1.6, vy: -(0.08 + Math.random() * 0.35), vx: (Math.random() - 0.5) * 0.15, a: 0.15 + Math.random() * 0.5, c: COLS[(Math.random() * 3) | 0], ph: Math.random() * 6.28 });
     const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); P = Array.from({ length: Math.round(W * H / 16000) }, () => mk()); };
     size(); addEventListener('resize', size);
+    const T = []; // a short trail of dust behind the cursor
+    if (FINE) addEventListener('mousemove', (e) => { const n = Math.min(3, 1 + Math.abs(e.movementX || 0) / 14 | 0); for (let i = 0; i < n && T.length < 140; i++) T.push({ x: e.clientX + (Math.random() - 0.5) * 8, y: e.clientY + (Math.random() - 0.5) * 8, vx: (Math.random() - 0.5) * 0.7, vy: -0.15 - Math.random() * 0.6, r: 0.6 + Math.random() * 1.5, a: 0.85, c: COLS[(Math.random() * 3) | 0] }); }, { passive: true });
     M.dust = (t, vel) => {
       x.clearRect(0, 0, W, H);
+      for (let i = T.length - 1; i >= 0; i--) { const p = T[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.004; p.a -= 0.014; if (p.a <= 0) { T.splice(i, 1); continue; } x.fillStyle = `rgba(${p.c},${p.a.toFixed(3)})`; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill(); }
       for (const p of P) {
         p.y += p.vy - vel * 0.35; p.x += p.vx + Math.sin(t / 1400 + p.ph) * 0.12;
         if (p.y < -10) Object.assign(p, mk(H + 10)); if (p.y > H + 10) Object.assign(p, mk(-10));
