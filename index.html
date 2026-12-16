@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STABLE</title>
+<meta name="description" content="The only stable thing in the trenches. Hold $STABLE, get paid in gold, silver, oil and dollars. One locked pool per asset.">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/img/mark-64.png">
+<link rel="apple-touch-icon" href="assets/img/mark-180.png">
+<meta property="og:title" content="STABLE">
+<meta property="og:description" content="The only stable thing in the trenches. One locked pool per asset: gold, silver, oil, dollars.">
+<meta property="og:image" content="/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/og.jpg">
+<meta name="theme-color" content="#020c08">
+<link rel="preload" href="assets/fonts/damion.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/img/hero.webp" as="image">
+<link rel="stylesheet" href="assets/css/stable.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="racer" id="racer" aria-hidden="true"><i class="sprite"></i></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Stable, back to top"><img src="assets/img/mark-64.png" alt="" width="34" height="34"><span>Stable</span></a>
+  <nav class="links" aria-label="Sections">
+    <a href="#pools">Pools</a><a href="#ride">How</a><a href="#payday">Payday</a><a href="#wallet">Wallet</a><a href="#ledger">Ledger</a><a href="#papers">Papers</a><a href="#faq">FAQ</a>
+  </nav>
+  <div class="act">
+    <a class="btn sm" id="navBuy" target="_blank" rel="noopener" hidden>Buy $STABLE</a>
+    <a class="btn sm ghost" id="navX" target="_blank" rel="noopener" hidden>X</a>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
+</header>
+<div class="menu" id="menu" hidden>
+  <a href="#pools">Pools</a><a href="#ride">How it works</a><a href="#payday">Payday</a><a href="#wallet">Your wallet</a><a href="#ledger">Ledger</a><a href="#papers">Papers</a><a href="#lock">The lock</a><a href="#rules">Rules</a><a href="#faq">FAQ</a>
+</div>
+
+<main>
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="hero-bg" id="heroBg"><img src="assets/img/hero.webp" alt="" width="2048" height="688"></div>
+  <canvas class="streaks" id="streaks" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <p class="kick mono rv" data-rv>One locked pool per asset</p>
+    <h1 class="word" aria-label="Stable"><span class="word-in">Stable</span></h1>
+    <p class="tag rv" data-rv style="--d:.5s">The only stable thing in the trenches.</p>
+    <p class="sub rv" data-rv style="--d:.65s">Hold <b>$STABLE</b> and get paid in <b class="g">gold</b>, <b class="s">silver</b>, <b class="o">oil</b> and <b class="u">dollars</b>. Four pools on Meteora, one per asset, liquidity locked for good, every fee taken in the asset itself and sent to holders.</p>
+    <div class="cta rv" data-rv style="--d:.8s"><a class="btn" href="#pools">See the four pools</a><a class="btn ghost" href="#wallet">Check a wallet</a></div>
+    <div class="ca rv" data-rv style="--d:.95s" id="caBox"></div>
+  </div>
+  <div class="ticker" aria-label="Live asset prices"><div class="ticker-in" id="ticker"><span class="tk-wait mono">Reading live prices…</span></div></div>
+</section>
+
+<!-- ============ TRENCHES vs STABLE ============ -->
+<section class="duel" id="trenches" data-pin>
+  <div class="pin">
+    <div class="duel-in">
+      <div class="side chaos">
+        <p class="kick mono">The trenches · live</p>
+        <h2>An hour is a lifetime.</h2>
+        <p class="note">Trending Solana coins on Jupiter right now (unverified, under $50M). Their move in the last hour.</p>
+        <div class="tiles" id="tiles"></div>
+        <div class="avg"><b class="mono" id="chaosAvg">—</b><span>average move in one hour</span></div>
+      </div>
+      <div class="side calm">
+        <p class="kick mono">The Stable · live</p>
+        <h2>A day is a day.</h2>
+        <p class="note">The four assets $STABLE pays in. Their move in the last 24 hours.</p>
+        <div class="calmrows" id="calm"></div>
+        <div class="avg"><b class="mono" id="calmAvg">—</b><span>average move in one day</span></div>
+      </div>
+    </div>
+    <div class="verdict" id="verdict"><span>Same chain.</span><span>Different animal.</span><em class="mono" id="ratio"></em></div>
+  </div>
+</section>
+
+<!-- ============ THE FOUR STALLS ============ -->
+<section class="stalls" id="pools" data-pin>
+  <div class="pin">
+    <div class="track" id="track">
+      <article class="stall intro">
+        <p class="kick mono">The pools</p>
+        <h2>One locked pool<br>per asset.</h2>
+        <p>$STABLE trades in four extra pools on Meteora, each one paired with a real asset. Every swap through a pool pays its fee in that asset. The liquidity in all four is locked for good. The fees go to holders.</p>
+        <ul class="intro-pts">
+          <li><b>Meteora DAMM v2</b><span>Dynamic AMM v2, the pool type Jupiter already routes through</span></li>
+          <li><b>Fee collection: Quote</b><span>fees taken in token B, the asset, on both swap directions</span></li>
+          <li><b>Permanently locked</b><span>the liquidity can never be withdrawn; only its fees can be claimed</span></li>
+        </ul>
+        <p class="hint mono">Scroll →</p>
+      </article>
+      <!-- asset stalls are rendered from config.js -->
+      <article class="stall outro">
+        <h2>Four pools.<br>Four kinds of payday.</h2>
+        <p>When $STABLE moves on its main market, the four pools fall out of line for a moment. Arbitrage pulls them back, and every trade that does it pays its fee in gold, silver, oil or dollars.</p>
+        <a class="btn" href="#ride">See how a fee reaches you</a>
+      </article>
+    </div>
+    <div class="stall-dots" id="stallDots" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- ============ THE RIDE ============ -->
+<section class="ride" id="ride" data-pin>
+  <div class="pin">
+    <div class="ride-in">
+      <div class="ride-copy">
+        <p class="kick mono">How you get paid</p>
+        <h2>Trade in.<br>Gold out.</h2>
+        <ol class="steps" id="steps">
+          <li><h3>Someone trades</h3><p>A buyer, a seller, or an arbitrage bot closing the gap between the main $STABLE market and an asset pool. Jupiter routes through whichever pool gives the best price.</p><code>swap · STABLE ⇄ XAUt0 / SLVon / USOon / USDC</code></li>
+          <li><h3>The fee lands in the asset</h3><p>Each pool runs in Quote fee mode: the fee is taken in token B, the asset, whichever way the swap goes. Meteora keeps its protocol share, 20% by default. The rest belongs to the position.</p><code>collect_fee_mode: OnlyB</code></li>
+          <li><h3>The liquidity can't leave</h3><p>Every pool's position is permanently locked when it's created. Locked liquidity keeps earning. Nobody can withdraw it, the team included.</p><code>permanent_lock_position</code></li>
+          <li><h3>The fees get claimed</h3><p>The operator wallet holds the four position NFTs and claims each pool's fees on Meteora. Only fees move. The locked liquidity stays where it is.</p><code>claim_position_fee</code></li>
+          <li><h3>Holders get counted</h3><p>A snapshot reads every $STABLE token account on chain. Pools, vaults and other program-owned accounts are left out. You need 500,000 $STABLE or more.</p><code>getProgramAccounts · mint = $STABLE</code></li>
+          <li><h3>You get paid</h3><p>Each asset is split by bag size and sent straight to your wallet, seven wallets per transaction, each with a memo you can look up. A share too small to send rolls into the next round.</p><code>transferChecked · memo stable:pay</code></li>
+        </ol>
+      </div>
+      <div class="ride-vis" aria-hidden="true">
+        <svg viewBox="0 0 520 690" id="rideSvg">
+          <defs>
+            <linearGradient id="gpath" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#96ebbe"/><stop offset="1" stop-color="#f6eedc"/></linearGradient>
+          </defs>
+          <path id="rp" class="rp-base" d="M260 40 C 260 120, 120 120, 120 190 S 260 260, 260 320 S 400 380, 400 440 S 260 520, 260 600"/>
+          <path id="rpOn" class="rp-on" d="M260 40 C 260 120, 120 120, 120 190 S 260 260, 260 320 S 400 380, 400 440 S 260 520, 260 600"/>
+          <g class="node" data-n="0"><circle cx="260" cy="40" r="26"/><text x="260" y="47">1</text></g>
+          <g class="node" data-n="1"><circle cx="120" cy="190" r="26"/><text x="120" y="197">2</text></g>
+          <g class="node" data-n="2"><circle cx="260" cy="320" r="26"/><text x="260" y="327">3</text></g>
+          <g class="node" data-n="3"><circle cx="400" cy="440" r="26"/><text x="400" y="447">4</text></g>
+          <g class="node" data-n="4"><circle cx="260" cy="600" r="26"/><text x="260" y="607">5</text></g>
+          <g id="rideW"><rect x="92" y="648" width="34" height="24" rx="6"/><rect x="140" y="648" width="34" height="24" rx="6"/><rect x="188" y="648" width="34" height="24" rx="6"/><rect x="236" y="648" width="34" height="24" rx="6"/><rect x="284" y="648" width="34" height="24" rx="6"/><rect x="332" y="648" width="34" height="24" rx="6"/><rect x="380" y="648" width="34" height="24" rx="6"/></g>
+          <circle id="rideDot" r="9" cx="260" cy="40"/>
+        </svg>
+        <div class="ride-assets"><img src="assets/img/gold.webp" alt=""><img src="assets/img/silver.webp" alt=""><img src="assets/img/oil.webp" alt=""><img src="assets/img/coin.webp" alt=""></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marq" aria-hidden="true"><div class="marq-in"><span>Gold</span><i></i><span>Silver</span><i></i><span>Oil</span><i></i><span>Dollars</span><i></i><span>Gold</span><i></i><span>Silver</span><i></i><span>Oil</span><i></i><span>Dollars</span><i></i><span>Gold</span><i></i><span>Silver</span><i></i><span>Oil</span><i></i><span>Dollars</span><i></i></div></div>
+
+<!-- ============ PAYDAY ============ -->
+<section class="payday band" id="payday">
+  <div class="wrap">
+    <p class="kick mono rv" data-rv>Payday</p>
+    <h2 class="rv" data-rv>What a bag earns.</h2>
+    <p class="lede rv" data-rv>Set your bag and how much trades through each pool. Prices are live. What the pools earn depends entirely on volume, so this is a calculator, not a promise.</p>
+    <div class="calc rv" data-rv>
+      <div class="calc-in">
+        <label class="sl"><span>Your bag <output class="mono" id="oBag"></output></span><input type="range" id="iBag" min="500000" max="30000000" step="100000" value="5000000"></label>
+        <label class="sl"><span>Daily volume through each pool <output class="mono" id="oVol"></output></span><input type="range" id="iVol" min="1000" max="250000" step="1000" value="20000"></label>
+        <label class="sl"><span>Pool fee <output class="mono" id="oFee"></output></span><input type="range" id="iFee" min="0.25" max="4" step="0.25" value="1"></label>
+        <label class="sl"><span>$STABLE held by paid wallets <output class="mono" id="oElig"></output></span><input type="range" id="iElig" min="100000000" max="1000000000" step="10000000" value="700000000"></label>
+        <p class="calc-note">Pools, vaults and wallets under 500,000 don't count toward the split, so the paid supply is less than the 1B total. Meteora's 20% protocol share is taken off first.</p>
+      </div>
+      <div class="calc-out">
+        <div class="per" role="tablist"><button class="on" data-per="1">Day</button><button data-per="7">Week</button><button data-per="30">Month</button></div>
+        <div class="payrows" id="payrows"></div>
+        <div class="paytotal"><span>Total</span><b class="mono" id="payTotal">—</b><em id="payShare"></em></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ YOUR STALL (wallet) ============ -->
+<section class="wallet band dark" id="wallet">
+  <div class="wrap">
+    <p class="kick mono rv" data-rv>Your stall</p>
+    <h2 class="rv" data-rv>Check any wallet.</h2>
+    <p class="lede rv" data-rv>Connect, or paste any Solana address. Balances are read straight from Solana and priced with Jupiter. Nothing is signed or sent.</p>
+    <form class="wform rv" data-rv id="wform" autocomplete="off">
+      <input id="waddr" class="mono" placeholder="Solana address" spellcheck="false" aria-label="Solana address">
+      <button class="btn" type="submit">Check</button>
+      <button class="btn ghost" type="button" id="wconnect">Connect wallet</button>
+    </form>
+    <div class="wres" id="wres" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ LEDGER ============ -->
+<section class="ledger band" id="ledger">
+  <div class="wrap">
+    <p class="kick mono rv" data-rv>The ledger</p>
+    <h2 class="rv" data-rv>Every payout, on chain.</h2>
+    <p class="lede rv" data-rv>Every payout transaction also sends 0 SOL to one tag address, so every round can be found and checked. This list reads them live.</p>
+    <div class="lfilter rv" data-rv id="lfilter"><button class="on" data-f="all">All</button><button data-f="gold">Gold</button><button data-f="silver">Silver</button><button data-f="oil">Oil</button><button data-f="usd">Dollars</button></div>
+    <div class="ltable rv" data-rv id="ltable"></div>
+    <div class="verify rv" data-rv>
+      <h3>Check one yourself</h3>
+      <ol>
+        <li>Open the tag address on Solscan: <a class="mono" id="tagLink" target="_blank" rel="noopener"></a></li>
+        <li>Open any transaction. Its memo reads <code>stable:pay:&lt;round&gt;:&lt;asset&gt;:&lt;part&gt;</code>.</li>
+        <li>The token balance changes show each wallet and amount. Compare them with that round's snapshot.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAPERS ============ -->
+<section class="papers band dark" id="papers">
+  <div class="wrap">
+    <p class="kick mono rv" data-rv>The papers</p>
+    <h2 class="rv" data-rv>What you're paid in, for real.</h2>
+    <p class="lede rv" data-rv>Who issues each asset, what backs it, and what Solana says about it right now. The live rows are read from each token's mint account and from Jupiter.</p>
+    <div class="paper-grid" id="paperGrid"></div>
+  </div>
+</section>
+
+<!-- ============ THE LOCK ============ -->
+<section class="lock band" id="lock">
+  <div class="wrap lock-in">
+    <div class="padlock rv" data-rv aria-hidden="true">
+      <svg viewBox="0 0 200 240"><path class="shackle" d="M50 110 V70 a50 50 0 0 1 100 0 V110"/><rect class="body" x="24" y="104" width="152" height="122" rx="18"/><circle class="hole" cx="100" cy="158" r="13"/><rect class="hole" x="94" y="162" width="12" height="32" rx="5"/></svg>
+    </div>
+    <div class="lock-copy">
+      <p class="kick mono rv" data-rv>The lock</p>
+      <h2 class="rv" data-rv>Locked means locked.</h2>
+      <p class="lede rv" data-rv>Each pool is created on Meteora with “Permanently lock my liquidity” ticked. Meteora's own warning says it plainly: all tokens deposited are locked for good. The liquidity can't be removed by us or by anyone else. It still earns fees, and the position NFT that holds it can still claim them.</p>
+      <div class="lockrows rv" data-rv id="lockRows"></div>
+      <ul class="lock-not rv" data-rv>
+        <li><b>Locked liquidity is not a price floor.</b> $STABLE can still fall; the pools follow it.</li>
+        <li><b>Locked is not idle.</b> The pools keep trading and keep paying their fees in the asset.</li>
+        <li><b>Locked is checkable.</b> Each pool's page on Meteora shows its permanently locked liquidity.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RULES ============ -->
+<section class="rules band dark" id="rules">
+  <div class="wrap">
+    <p class="kick mono rv" data-rv>The rules</p>
+    <h2 class="rv" data-rv>Written down before launch.</h2>
+    <div class="rtable rv" data-rv id="rtable"></div>
+  </div>
+</section>
+
+<!-- ============ RISKS ============ -->
+<section class="risks band" id="risks">
+  <div class="wrap">
+    <p class="kick mono rv" data-rv>What it can't do</p>
+    <h2 class="rv" data-rv>The fine print, in large print.</h2>
+    <div class="risk-grid">
+      <div class="risk rv" data-rv><h3>It can't make volume.</h3><p>The pools earn only from trades. No trades, no fees, no payout. Every figure in the calculator depends on that.</p></div>
+      <div class="risk rv" data-rv><h3>It can't overrule an issuer.</h3><p>Tether, Ondo and Circle each keep freeze authority on their tokens, and Ondo's tokens can be paused. If an asset is paused, its share of a round waits until it is unpaused.</p></div>
+      <div class="risk rv" data-rv><h3>It can't turn a fund into bars.</h3><p>Silver and oil are paid as fund shares: SLV holds silver bars, USO holds oil futures. Futures can drift from the spot price of a barrel.</p></div>
+      <div class="risk rv" data-rv><h3>It can't remove contract risk.</h3><p>Meteora DAMM v2, SPL Token and Token-2022 are widely used, audited programs. That makes them safer, not risk-free.</p></div>
+      <div class="risk rv" data-rv><h3>It doesn't run itself.</h3><p>A person signs each payout round from the console. Every round is on chain, so a missed or uneven round shows up in the ledger.</p></div>
+      <div class="risk rv" data-rv><h3>It can't promise a price.</h3><p>$STABLE is a memecoin. What it pays you in is stable. The coin itself is not.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="faq band dark" id="faq">
+  <div class="wrap">
+    <p class="kick mono rv" data-rv>FAQ</p>
+    <h2 class="rv" data-rv>Asked before you ask.</h2>
+    <div class="qs" id="qs">
+      <details><summary>What do I do to get paid?</summary><p>Hold 500,000 $STABLE or more in a normal wallet when the snapshot runs. There is nothing to claim, stake or sign. Payouts arrive in your wallet as XAUt0, SLVon, USOon and USDC.</p></details>
+      <details><summary>Do I need token accounts for gold, silver and oil?</summary><p>No. Each payout transaction creates your token account if it doesn't exist yet. The operator pays the rent.</p></details>
+      <details><summary>When are payouts?</summary><p>In rounds. The four pools' fees are claimed, then each asset is split and sent from the console. Every round shows up in the ledger with its transactions, so you can check timing as well as amounts.</p></details>
+      <details><summary>Where does the money come from?</summary><p>From swaps through the four pools: buys, sells, and arbitrage between the main $STABLE market and the asset pools. Each swap pays the pool fee in the asset. The creator fees from the main market are also claimed, bought into the four assets on Jupiter and added to the next round.</p></details>
+      <details><summary>Why would anyone trade through the asset pools?</summary><p>Because prices drift apart. When $STABLE moves on its main market, the four pools are briefly mispriced against it. Arbitrage bots trade them back into line and pay the fee every time. Jupiter also routes ordinary buys through a pool whenever that pool gives the best price.</p></details>
+      <details><summary>Can the liquidity be pulled?</summary><p>No. Each pool's liquidity is permanently locked on Meteora when the pool is created. Only the fees can be claimed. Each pool's page on Meteora shows this.</p></details>
+      <details><summary>Is the oil real oil?</summary><p>It's USOon, a token that tracks the United States Oil Fund (USO), which holds WTI crude futures, not barrels. Silver is SLVon, tracking the iShares Silver Trust, which holds silver bars. Gold is XAUt0: one token is one troy ounce of physical gold. Dollars are USDC.</p></details>
+      <details><summary>Can an issuer freeze a payout?</summary><p>Tether, Ondo and Circle keep freeze authority on their tokens, as regulated issuers do on Solana. The Papers section shows each token's authorities and pause state, read live from the chain.</p></details>
+      <details><summary>Are the numbers on this site real?</summary><p>Prices come from Jupiter, token data from Solana and Jupiter, and pool data from Meteora's API. Where a number doesn't exist yet, such as a pool before it's created, the site shows a dash.</p></details>
+      <details><summary>Who is the operator?</summary><p>One wallet that holds the four position NFTs and signs payout rounds. Its address is published here at launch, and every round it signs is on chain.</p></details>
+      <details><summary>Is this an investment?</summary><p>No. It's a memecoin with a payout mechanic. Payouts depend on trading and can be zero. This isn't financial advice.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINISH ============ -->
+<section class="finish" id="end">
+  <div class="finish-bg"><img src="assets/img/run.webp" alt="" loading="lazy" width="2048" height="688"></div>
+  <div class="herd" aria-hidden="true"><i class="sprite s1"></i><i class="sprite s2"></i><i class="sprite s3"></i></div>
+  <div class="finish-in">
+    <h2 class="word small" aria-label="Stable"><span class="word-in">Stable</span></h2>
+    <p class="tag">The only stable thing in the trenches.</p>
+    <div class="cta" id="endCta"><a class="btn" href="#top">Back to the top</a><a class="btn ghost" href="#wallet">Check a wallet</a></div>
+    <div class="ca" id="caBox2"></div>
+  </div>
+</section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/live.js"></script>
+<script src="assets/js/fx.js"></script>
+<script src="assets/js/wallet.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
