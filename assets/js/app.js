@@ -28,7 +28,7 @@
     if (C.x) { $('#navX').href = C.x; $('#navX').hidden = false; }
     const pill = C.ca
       ? `<div class="ca-pill"><span>CA ${short(C.ca)}</span><button type="button" data-copy="${C.ca}">Copy</button><a href="${buy}" target="_blank" rel="noopener">Buy</a><a href="${chart}" target="_blank" rel="noopener">Chart</a></div>`
-      : `<p class="ca-wait">The contract address goes up here and on X at the same moment. Anyone posting one before that is not us.</p>`;
+      : '';
     $('#caBox').innerHTML = pill; $('#caBox2').innerHTML = pill;
     if (C.ca) $('#endCta').innerHTML = `<a class="btn" href="${buy}" target="_blank" rel="noopener">Buy $STABLE</a><a class="btn ghost" href="${chart}" target="_blank" rel="noopener">Chart</a>` + (C.x ? `<a class="btn ghost" href="${C.x}" target="_blank" rel="noopener">X</a>` : '');
     document.addEventListener('click', (e) => { const b = e.target.closest('[data-copy]'); if (b) copy(b.dataset.copy); });
@@ -66,7 +66,7 @@
   function paintStalls() {
     for (const a of A) {
       const p = price(a), c = chg(a);
-      $$(`[data-price="${a.key}"]`).forEach((el) => (el.textContent = usd(p)));
+      $$(`[data-price="${a.key}"]`).forEach((el) => { if (p != null) FX.count(el, p, usd, 1100); else el.textContent = usd(p); });
       $$(`[data-chg="${a.key}"]`).forEach((el) => { el.textContent = c == null ? '' : pct(c) + ' 24h'; el.className = 'mono ' + cls(c); });
       if (a.program === 't22' && a.key in L.badges) $$(`[data-badge="${a.key}"]`).forEach((el) => (el.textContent = L.badges[a.key] ? 'Token badge on chain' : 'Needs a token badge'));
       const pool = L.pools[a.key];
@@ -125,7 +125,7 @@
       const u = p ? usdv / p : null;
       return `<div class="prow"><img src="${a.img}" alt=""><div><h4>${a.name}</h4><p>${a.sym} · pool fees ${usd(vol * fee / 100 * d)}</p></div><div class="v"><b>${u == null ? DASH : units(u) + ' ' + (a.key === 'gold' ? 'oz' : a.sym)}</b><span>${usd(usdv)}</span></div></div>`;
     }).join('');
-    $('#payTotal').textContent = usd(total);
+    FX.count($('#payTotal'), total, usd, 450);
     $('#payShare').textContent = `your share of each split: ${nf(3).format(share * 100)}% · per ${d === 1 ? 'day' : d === 7 ? 'week' : 'month'}`;
   }
   function bindCalc() {
