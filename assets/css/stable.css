@@ -346,7 +346,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 .herd .sprite{position:absolute;bottom:0;--fw:174px;width:174px;height:100px;animation:gallop .62s steps(14) infinite,cross 9s linear infinite}
 .herd .s2{bottom:26px;--fw:122px;width:122px;height:70px;animation-duration:.66s,12s;animation-delay:0s,-4s;opacity:.7}
 .herd .s3{bottom:46px;--fw:87px;width:87px;height:50px;animation-duration:.7s,15s;animation-delay:0s,-9s;opacity:.45}
-@keyframes cross{from{left:-200px}to{left:calc(100% + 40px)}}
+@keyframes cross{from{transform:translateX(-220px)}to{transform:translateX(calc(100vw + 40px))}}
+.herd .sprite{left:0}
 .herd .s4{bottom:12px;--fw:146px;width:146px;height:84px;animation-duration:.6s,10.5s;animation-delay:0s,-6.5s;opacity:.85}
 .herd .s5{bottom:64px;--fw:70px;width:70px;height:40px;animation-duration:.74s,19s;animation-delay:0s,-13s;opacity:.32}
 
@@ -667,3 +668,19 @@ span.odo,.odo span,.odo i{font-family:inherit;font-size:inherit;font-weight:inhe
 @keyframes scanL{to{left:98%}}
 @media (max-width:760px){.bnum{font-size:120px;top:22px}.rails{top:12px;bottom:12px}}
 @media (prefers-reduced-motion:reduce){.prog,.rails{display:none}.od-s{transition:none}.paper .paper-top img{clip-path:none}.finish .cta{opacity:1;transform:none}.ltable:has(.lempty):after{display:none}}
+
+/* ============ ALIVE LAYER ============ */
+/* drifting assets behind the bands */
+.floaters{position:absolute;inset:0;z-index:0;pointer-events:none}
+.floaters img{position:absolute;width:var(--s);height:auto;opacity:var(--o);filter:drop-shadow(0 14px 18px rgba(0,0,0,.55));translate:0 calc(var(--bt,0) * var(--k) * 1px);animation:bob var(--d) ease-in-out var(--dl) infinite alternate;will-change:transform}
+@keyframes bob{from{transform:translateY(-16px) rotate(calc(var(--r) * -1))}to{transform:translateY(16px) rotate(var(--r))}}
+.finish .floaters img{opacity:calc(var(--o) + .12)}
+@media (max-width:760px){.floaters img:nth-child(n+3){display:none}}
+/* the closing line above the buttons */
+.fin-sub{font:400 clamp(28px,3.4vw,50px)/1.08 var(--serif);color:var(--cream);max-width:20ch;margin:0 auto 34px;letter-spacing:-.01em;text-shadow:0 10px 40px rgba(0,0,0,.55)}
+.fin-sub b{font-weight:400}
+.fin-sub b.m{color:var(--mint)}.fin-sub b.g{color:var(--gold)}.fin-sub b.s{color:var(--silver)}.fin-sub b.o{color:var(--oil)}.fin-sub b.u{color:var(--usd)}
+/* the main buttons catch the light now and then */
+.btn:not(.ghost):not(.sm):after{animation:glint 5.6s var(--ease) infinite}
+@keyframes glint{0%,72%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+@media (prefers-reduced-motion:reduce){.floaters{display:none}.btn:after{animation:none}}
