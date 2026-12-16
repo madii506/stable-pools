@@ -10,9 +10,10 @@
 <link rel="apple-touch-icon" href="assets/img/mark-180.png">
 <meta property="og:title" content="STABLE">
 <meta property="og:description" content="The only stable thing in the trenches. One locked pool per asset: gold, silver, oil, dollars.">
-<meta property="og:image" content="/og.jpg">
+<meta property="og:image" content="https://stable-pools.vercel.app/og.jpg">
+<meta property="og:url" content="https://stable-pools.vercel.app">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="/og.jpg">
+<meta name="twitter:image" content="https://stable-pools.vercel.app/og.jpg">
 <meta name="theme-color" content="#020c08">
 <link rel="preload" href="assets/fonts/damion.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/img/hero.webp" as="image">
@@ -23,7 +24,7 @@
 <div class="racer" id="racer" aria-hidden="true"><i class="sprite"></i></div>
 
 <header class="nav" id="nav">
-  <a class="brand" href="#top" aria-label="Stable, back to top"><img src="assets/img/mark-64.png" alt="" width="34" height="34"><span>Stable</span></a>
+  <span aria-hidden="true"></span>
   <nav class="links" aria-label="Sections">
     <a href="#pools">Pools</a><a href="#ride">How</a><a href="#payday">Payday</a><a href="#wallet">Wallet</a><a href="#ledger">Ledger</a><a href="#papers">Papers</a><a href="#faq">FAQ</a>
   </nav>
@@ -43,12 +44,10 @@
   <div class="hero-bg" id="heroBg"><img src="assets/img/hero.webp" alt="" width="2048" height="688"></div>
   <canvas class="streaks" id="streaks" aria-hidden="true"></canvas>
   <div class="hero-in">
-    <p class="kick mono rv" data-rv>One locked pool per asset</p>
-    <h1 class="word" aria-label="Stable"><span class="word-in">Stable</span></h1>
-    <p class="tag rv" data-rv style="--d:.5s">The only stable thing in the trenches.</p>
-    <p class="sub rv" data-rv style="--d:.65s">Hold <b>$STABLE</b> and get paid in <b class="g">gold</b>, <b class="s">silver</b>, <b class="o">oil</b> and <b class="u">dollars</b>. Four pools on Meteora, one per asset, liquidity locked for good, every fee taken in the asset itself and sent to holders.</p>
-    <div class="cta rv" data-rv style="--d:.8s"><a class="btn" href="#pools">See the four pools</a><a class="btn ghost" href="#wallet">Check a wallet</a></div>
-    <div class="ca rv" data-rv style="--d:.95s" id="caBox"></div>
+    <h1 class="tag big rv" data-rv style="--d:.15s">The only stable thing<br>in the trenches.</h1>
+    <p class="sub rv" data-rv style="--d:.35s">Hold <b>$STABLE</b> and get paid in <b class="g">gold</b>, <b class="s">silver</b>, <b class="o">oil</b> and <b class="u">dollars</b>. Four pools on Meteora, one per asset, liquidity locked for good, every fee taken in the asset itself and sent to holders.</p>
+    <div class="cta rv" data-rv style="--d:.5s"><a class="btn" href="#pools">See the four pools</a><a class="btn ghost" href="#wallet">Check a wallet</a></div>
+    <div class="ca rv" data-rv style="--d:.65s" id="caBox"></div>
   </div>
   <div class="ticker" aria-label="Live asset prices"><div class="ticker-in" id="ticker"><span class="tk-wait mono">Reading live prices…</span></div></div>
 </section>
@@ -292,6 +291,7 @@
 <script src="assets/js/config.js"></script>
 <script src="assets/js/live.js"></script>
 <script src="assets/js/fx.js"></script>
+<script src="assets/js/motion.js"></script>
 <script src="assets/js/wallet.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
