@@ -38,7 +38,7 @@
 <main class="wrap con">
   <p class="kick mono">Operator console</p>
   <h1>Payday, run by hand.</h1>
-  <p class="lede">Claim the four pools' fees on Meteora, take a snapshot of $STABLE holders, and pay each asset out by bag size. Every transaction is built here, signed in your wallet and sent to Solana. This page holds no keys.</p>
+  <p class="lede">Harvest the four Raydium pools with their Fee Keys, take a snapshot of $STABLE holders, pay each asset out by bag size and burn the $STABLE side. Every transaction is built here, signed in your wallet and sent to Solana. This page holds no keys.</p>
 
   <section class="card">
     <h2>1 · Operator</h2>
@@ -47,8 +47,8 @@
   </section>
 
   <section class="card">
-    <h2>2 · Claim the pool fees</h2>
-    <p class="muted">Open each pool on Meteora with the operator wallet and press Claim fees. The fees arrive in this wallet in the pool's asset. The locked liquidity stays where it is.</p>
+    <h2>2 · Harvest the pool fees</h2>
+    <p class="muted">This wallet holds the four Raydium Fee Keys from Burn &amp; Earn. Harvest each locked position on Raydium with it (or with the SDK's <code>harvestLockLp</code>). The fees arrive here as both tokens of the pool: the asset and $STABLE. The locked liquidity stays where it is.</p>
     <div class="grid4" id="cPools"></div>
   </section>
 
@@ -64,12 +64,25 @@
       <select id="cAsset" aria-label="Asset"></select>
       <input id="cAmt" placeholder="Amount to pay" inputmode="decimal" style="width:200px" aria-label="Amount">
       <input id="cRound" placeholder="Round" inputmode="numeric" style="width:110px" aria-label="Round number">
-      <button class="btn ghost" id="cPlan">Preview</button>
+      <button class="btn ghost" id="cPlan">Show the split</button>
       <button class="btn" id="cPay" disabled>Sign and send</button>
     </div>
     <p class="muted" id="cBal"></p>
     <div id="cPlanOut"></div>
     <div class="log" id="cLog"></div>
+  </section>
+
+  <section class="card">
+    <h2>5 · Burn the $STABLE side</h2>
+    <p class="muted">The $STABLE that a harvest brings in is never sold and never paid out. Burn it here, in the same round. The burn carries the memo <code>stable:burn:round:asset</code> and shows in the public ledger.</p>
+    <div class="row">
+      <select id="bAsset" aria-label="Harvest the burn comes from"><option value="all">All four pools</option></select>
+      <input id="bAmt" placeholder="$STABLE to burn" inputmode="decimal" style="width:200px" aria-label="Amount to burn">
+      <input id="bRound" placeholder="Round" inputmode="numeric" style="width:110px" aria-label="Round number">
+      <button class="btn" id="bBurn" disabled>Sign and burn</button>
+    </div>
+    <p class="muted" id="bBal"></p>
+    <div class="log" id="bLog"></div>
   </section>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STABLE</title>
-<meta name="description" content="The only stable thing in the trenches. Hold $STABLE, get paid in gold, silver, oil and dollars. One locked pool per asset.">
+<meta name="description" content="The only stable thing in the trenches. Hold $STABLE, get paid in gold, silver, oil and dollars. One locked Raydium pool per asset.">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/mark-64.png">
 <link rel="apple-touch-icon" href="assets/img/mark-180.png">
 <meta property="og:title" content="STABLE">
-<meta property="og:description" content="The only stable thing in the trenches. One locked pool per asset: gold, silver, oil, dollars.">
+<meta property="og:description" content="The only stable thing in the trenches. One locked Raydium pool per asset: gold, silver, oil, dollars.">
 <meta property="og:image" content="https://stable-pools.vercel.app/og.jpg">
 <meta property="og:url" content="https://stable-pools.vercel.app">
 <meta name="twitter:card" content="summary_large_image">
@@ -45,11 +45,17 @@
   <canvas class="streaks" id="streaks" aria-hidden="true"></canvas>
   <div class="hero-in">
     <h1 class="tag big rv" data-rv style="--d:.15s">The only stable thing<br>in the trenches.</h1>
-    <p class="sub rv" data-rv style="--d:.35s">Hold <b>$STABLE</b> and get paid in <b class="g">gold</b>, <b class="s">silver</b>, <b class="o">oil</b> and <b class="u">dollars</b>. Four pools on Meteora, one per asset, liquidity locked for good, every fee taken in the asset itself and sent to holders.</p>
+    <p class="sub rv" data-rv style="--d:.35s">Hold <b>$STABLE</b> and get paid in <b class="g">gold</b>, <b class="s">silver</b>, <b class="o">oil</b> and <b class="u">dollars</b>. Four Raydium pools, one per asset, liquidity locked forever with Burn &amp; Earn. Every harvest pays holders in the asset and burns the $STABLE side.</p>
     <div class="cta rv" data-rv style="--d:.5s"><a class="btn" href="#pools">See the four pools</a><a class="btn ghost" href="#wallet">Check a wallet</a></div>
     <div class="ca rv" data-rv style="--d:.65s" id="caBox"></div>
   </div>
   <div class="ticker" aria-label="Live asset prices"><div class="ticker-in" id="ticker"><span class="tk-wait mono">Reading live prices…</span></div></div>
+</section>
+
+<!-- ============ MANIFESTO ============ -->
+<section class="manifesto" id="manifesto">
+  <p class="kick mono">Why it exists</p>
+  <p class="mf" id="mf">Every coin in the trenches pays you in itself. When it dumps, your payout dumps with it. STABLE pays you in things that were here before memecoins and will still be here after them: gold, silver, oil and dollars. One locked pool for each. Every fee taken in the asset. Every payout on chain, where anyone can check it.</p>
 </section>
 
 <!-- ============ TRENCHES vs STABLE ============ -->
@@ -75,6 +81,19 @@
   </div>
 </section>
 
+<!-- ============ LIVE 3D ============ -->
+<section class="stage" id="stage" data-pin>
+  <div class="pin">
+    <div class="stage-gl" id="stageGL"><span class="stage-load mono">Loading the horse…</span></div>
+    <div class="stage-copy">
+      <p class="kick mono">Live 3D · rendered in your browser</p>
+      <h2>One horse.<br>Four assets.</h2>
+      <div class="stage-words" id="stageWords"><span style="--c:var(--gold)">Gold</span><span style="--c:var(--silver)">Silver</span><span style="--c:var(--oil)">Oil</span><span style="--c:var(--usd)">Dollars</span></div>
+    </div>
+    <p class="stage-note mono">Move your mouse · scroll to ride around it</p>
+  </div>
+</section>
+
 <!-- ============ THE FOUR STALLS ============ -->
 <section class="stalls" id="pools" data-pin>
   <div class="pin">
@@ -82,18 +101,18 @@
       <article class="stall intro">
         <p class="kick mono">The pools</p>
         <h2>One locked pool<br>per asset.</h2>
-        <p>$STABLE trades in four extra pools on Meteora, each one paired with a real asset. Every swap through a pool pays its fee in that asset. The liquidity in all four is locked for good. The fees go to holders.</p>
+        <p>$STABLE trades in four extra pools on Raydium, each one paired with a real asset. Every swap through a pool pays 1% into it. The liquidity in all four is locked forever. The fees go to holders, in the asset.</p>
         <ul class="intro-pts">
-          <li><b>Meteora DAMM v2</b><span>Dynamic AMM v2, the pool type Jupiter already routes through</span></li>
-          <li><b>Fee collection: Quote</b><span>fees taken in token B, the asset, on both swap directions</span></li>
-          <li><b>Permanently locked</b><span>the liquidity can never be withdrawn; only its fees can be claimed</span></li>
+          <li><b>Raydium CPMM</b><span>the standard constant-product pool, the kind Jupiter routes through every day</span></li>
+          <li><b>1% fee tier</b><span>84% of every fee stays with the locked liquidity; Raydium keeps 16%</span></li>
+          <li><b>Burn &amp; Earn</b><span>the liquidity can never be withdrawn; its Fee Key harvests the fees</span></li>
         </ul>
         <p class="hint mono">Scroll →</p>
       </article>
       <!-- asset stalls are rendered from config.js -->
       <article class="stall outro">
         <h2>Four pools.<br>Four kinds of payday.</h2>
-        <p>When $STABLE moves on its main market, the four pools fall out of line for a moment. Arbitrage pulls them back, and every trade that does it pays its fee in gold, silver, oil or dollars.</p>
+        <p>When $STABLE moves on its main market, the four pools fall out of line for a moment. Arbitrage pulls them back, and every trade that does it pays 1% into the pool. Each harvest pays out in gold, silver, oil or dollars.</p>
         <a class="btn" href="#ride">See how a fee reaches you</a>
       </article>
     </div>
@@ -110,9 +129,9 @@
         <h2>Trade in.<br>Gold out.</h2>
         <ol class="steps" id="steps">
           <li><h3>Someone trades</h3><p>A buyer, a seller, or an arbitrage bot closing the gap between the main $STABLE market and an asset pool. Jupiter routes through whichever pool gives the best price.</p><code>swap · STABLE ⇄ XAUt0 / SLVon / USOon / USDC</code></li>
-          <li><h3>The fee lands in the asset</h3><p>Each pool runs in Quote fee mode: the fee is taken in token B, the asset, whichever way the swap goes. Meteora keeps its protocol share, 20% by default. The rest belongs to the position.</p><code>collect_fee_mode: OnlyB</code></li>
-          <li><h3>The liquidity can't leave</h3><p>Every pool's position is permanently locked when it's created. Locked liquidity keeps earning. Nobody can withdraw it, the team included.</p><code>permanent_lock_position</code></li>
-          <li><h3>The fees get claimed</h3><p>The operator wallet holds the four position NFTs and claims each pool's fees on Meteora. Only fees move. The locked liquidity stays where it is.</p><code>claim_position_fee</code></li>
+          <li><h3>The fee stays in the pool</h3><p>Every swap pays 1% on the way in. Raydium keeps 16% of it: 12% protocol, 4% treasury. The other 84% stays in the pool and grows the locked liquidity.</p><code>trade_fee_rate 10000 · protocol 120000 · fund 40000</code></li>
+          <li><h3>The liquidity can't leave</h3><p>Every pool's LP tokens go into Raydium's Burn &amp; Earn locker the moment it's created. Locked liquidity keeps earning. Nobody can withdraw it, the team included.</p><code>Burn &amp; Earn · CpmmLockLp</code></li>
+          <li><h3>The fees get harvested</h3><p>The operator wallet holds the four Raydium Fee Keys. A harvest takes out only the fees, as both tokens of the pool. The asset is paid out. The $STABLE is burned.</p><code>CpmmCollectLockFee · burnChecked</code></li>
           <li><h3>Holders get counted</h3><p>A snapshot reads every $STABLE token account on chain. Pools, vaults and other program-owned accounts are left out. You need 500,000 $STABLE or more.</p><code>getProgramAccounts · mint = $STABLE</code></li>
           <li><h3>You get paid</h3><p>Each asset is split by bag size and sent straight to your wallet, seven wallets per transaction, each with a memo you can look up. A share too small to send rolls into the next round.</p><code>transferChecked · memo stable:pay</code></li>
         </ol>
@@ -138,6 +157,36 @@
   </div>
 </section>
 
+<!-- ============ ARB SIMULATOR ============ -->
+<section class="arb band dark" id="arb">
+  <div class="wrap">
+    <p class="kick mono">The engine</p>
+    <h2>A price move pays in gold.</h2>
+    <p class="lede">When $STABLE moves on its main market, every asset pool is briefly out of line. Arbitrage trades it back into line and pays the pool 1%. Move the price and watch what one pool earns. Constant-product math with your inputs, not a forecast.</p>
+    <div class="arb-grid">
+      <div class="card arb-in">
+        <div class="seg" id="arbAsset" role="tablist"><button class="on" data-a="gold">Gold</button><button data-a="silver">Silver</button><button data-a="oil">Oil</button><button data-a="usd">Dollars</button></div>
+        <label class="sl"><span>$STABLE moves on its main market <output class="mono" id="oMove"></output></span><input type="range" id="iMove" min="-50" max="50" step="1" value="12"></label>
+        <label class="sl"><span>Pool depth, each side <output class="mono" id="oDepth"></output></span><input type="range" id="iDepth" min="1000" max="200000" step="1000" value="25000"></label>
+        <p class="calc-note">x · y = k. The pool's price is asset ÷ $STABLE. Arbitrage moves the reserves until the pool matches the new price, and pays 1% on what it puts in.</p>
+      </div>
+      <div class="card arb-out">
+        <div class="res">
+          <div class="rcol"><span class="mono">$STABLE side</span><div class="rbar"><i id="rbA0"></i><i class="after" id="rbA1"></i></div><b class="mono" id="rvA">—</b></div>
+          <div class="rcol"><span class="mono" id="rbBl">Gold side</span><div class="rbar b"><i id="rbB0"></i><i class="after" id="rbB1"></i></div><b class="mono" id="rvB">—</b></div>
+        </div>
+        <dl class="arb-num">
+          <div><dt>Arbitrage trade</dt><dd class="mono" id="arbVol">—</dd></div>
+          <div><dt>Fee into the pool</dt><dd class="mono" id="arbFee">—</dd></div>
+          <div><dt>Raydium's 16%</dt><dd class="mono" id="arbRay">—</dd></div>
+          <div><dt>To holders, in the asset</dt><dd class="mono big" id="arbHold">—</dd></div>
+          <div><dt>Burned, as $STABLE</dt><dd class="mono" id="arbBurn">—</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ MARQUEE ============ -->
 <div class="marq" aria-hidden="true"><div class="marq-in"><span>Gold</span><i></i><span>Silver</span><i></i><span>Oil</span><i></i><span>Dollars</span><i></i><span>Gold</span><i></i><span>Silver</span><i></i><span>Oil</span><i></i><span>Dollars</span><i></i><span>Gold</span><i></i><span>Silver</span><i></i><span>Oil</span><i></i><span>Dollars</span><i></i></div></div>
 
@@ -151,21 +200,42 @@
       <div class="calc-in">
         <label class="sl"><span>Your bag <output class="mono" id="oBag"></output></span><input type="range" id="iBag" min="500000" max="30000000" step="100000" value="5000000"></label>
         <label class="sl"><span>Daily volume through each pool <output class="mono" id="oVol"></output></span><input type="range" id="iVol" min="1000" max="250000" step="1000" value="20000"></label>
-        <label class="sl"><span>Pool fee <output class="mono" id="oFee"></output></span><input type="range" id="iFee" min="0.25" max="4" step="0.25" value="1"></label>
+        <label class="sl"><span>Raydium fee tier <output class="mono" id="oFee"></output></span><input type="range" id="iFee" min="0" max="7" step="1" value="3"></label>
         <label class="sl"><span>$STABLE held by paid wallets <output class="mono" id="oElig"></output></span><input type="range" id="iElig" min="100000000" max="1000000000" step="10000000" value="700000000"></label>
-        <p class="calc-note">Pools, vaults and wallets under 500,000 don't count toward the split, so the paid supply is less than the 1B total. Meteora's 20% protocol share is taken off first.</p>
+        <p class="calc-note">Pools, vaults and wallets under 500,000 don't count toward the split, so the paid supply is less than the 1B total. Raydium keeps 16% of each fee. Half of the rest comes out as the asset and is paid here; the $STABLE half is burned.</p>
       </div>
       <div class="calc-out">
         <div class="per" role="tablist"><button class="on" data-per="1">Day</button><button data-per="7">Week</button><button data-per="30">Month</button></div>
         <div class="payrows" id="payrows"></div>
         <div class="paytotal"><span>Total</span><b class="mono" id="payTotal">—</b><em id="payShare"></em></div>
+        <p class="paybrn mono" id="payBurn"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LIVE: CONVERTER + ROUTES ============ -->
+<section class="live band dark" id="live">
+  <div class="wrap">
+    <p class="kick mono">Live from Jupiter</p>
+    <h2>What a SOL buys, in real things.</h2>
+    <div class="live-grid">
+      <div class="card conv">
+        <label class="conv-in"><input id="cvAmt" class="mono" type="number" min="0" step="0.1" value="1" aria-label="Amount of SOL"><span>SOL</span></label>
+        <div class="cvrows" id="cvRows"></div>
+        <p class="calc-note" id="cvNote">Prices: Jupiter, refreshed every 30 seconds.</p>
+      </div>
+      <div class="card routes">
+        <div class="routes-head"><h3>Can you actually buy it?</h3><button class="btn sm ghost" id="rtGo">Check again</button></div>
+        <p class="calc-note">A real Jupiter quote for 1 SOL into each asset: the route it takes, what you'd get and the price impact.</p>
+        <div class="rtrows" id="rtRows"></div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ============ YOUR STALL (wallet) ============ -->
-<section class="wallet band dark" id="wallet">
+<section class="wallet band" id="wallet">
   <div class="wrap">
     <p class="kick mono rv" data-rv>Your stall</p>
     <h2 class="rv" data-rv>Check any wallet.</h2>
@@ -180,21 +250,32 @@
 </section>
 
 <!-- ============ LEDGER ============ -->
-<section class="ledger band" id="ledger">
+<section class="ledger band dark" id="ledger">
   <div class="wrap">
     <p class="kick mono rv" data-rv>The ledger</p>
     <h2 class="rv" data-rv>Every payout, on chain.</h2>
-    <p class="lede rv" data-rv>Every payout transaction also sends 0 SOL to one tag address, so every round can be found and checked. This list reads them live.</p>
-    <div class="lfilter rv" data-rv id="lfilter"><button class="on" data-f="all">All</button><button data-f="gold">Gold</button><button data-f="silver">Silver</button><button data-f="oil">Oil</button><button data-f="usd">Dollars</button></div>
+    <p class="lede rv" data-rv>Every payout and every burn also sends 0 SOL to one tag address, so every round can be found and checked. This list reads them live.</p>
+    <div class="lfilter rv" data-rv id="lfilter"><button class="on" data-f="all">All</button><button data-f="gold">Gold</button><button data-f="silver">Silver</button><button data-f="oil">Oil</button><button data-f="usd">Dollars</button><button data-f="burn">Burns</button></div>
     <div class="ltable rv" data-rv id="ltable"></div>
     <div class="verify rv" data-rv>
       <h3>Check one yourself</h3>
       <ol>
         <li>Open the tag address on Solscan: <a class="mono" id="tagLink" target="_blank" rel="noopener"></a></li>
-        <li>Open any transaction. Its memo reads <code>stable:pay:&lt;round&gt;:&lt;asset&gt;:&lt;part&gt;</code>.</li>
+        <li>Open any transaction. A payout's memo reads <code>stable:pay:&lt;round&gt;:&lt;asset&gt;:&lt;part&gt;</code>, a burn's reads <code>stable:burn:&lt;round&gt;:&lt;asset&gt;</code>.</li>
         <li>The token balance changes show each wallet and amount. Compare them with that round's snapshot.</li>
       </ol>
     </div>
+  </div>
+</section>
+
+<!-- ============ LAUNCH BOARD ============ -->
+<section class="status band" id="status">
+  <div class="wrap">
+    <p class="kick mono">Launch board</p>
+    <h2>Checked against the chain.</h2>
+    <p class="lede">Each line ticks itself off from what Solana, Jupiter and Raydium report. When the coin, the pools and the first round exist, this board shows it.</p>
+    <div class="sbar"><i id="sbarFill"></i><span class="mono" id="sbarTxt">—</span></div>
+    <ol class="slist" id="slist"></ol>
   </div>
 </section>
 
@@ -208,21 +289,24 @@
   </div>
 </section>
 
+<div class="fmarq" aria-label="Live asset facts"><div class="fm-in" id="fm"></div></div>
+
 <!-- ============ THE LOCK ============ -->
 <section class="lock band" id="lock">
   <div class="wrap lock-in">
     <div class="padlock rv" data-rv aria-hidden="true">
+      <div class="orbit"><span style="--a:0deg"><img src="assets/img/gold.webp" alt=""></span><span style="--a:90deg"><img src="assets/img/silver.webp" alt=""></span><span style="--a:180deg"><img src="assets/img/oil.webp" alt=""></span><span style="--a:270deg"><img src="assets/img/coin.webp" alt=""></span></div>
       <svg viewBox="0 0 200 240"><path class="shackle" d="M50 110 V70 a50 50 0 0 1 100 0 V110"/><rect class="body" x="24" y="104" width="152" height="122" rx="18"/><circle class="hole" cx="100" cy="158" r="13"/><rect class="hole" x="94" y="162" width="12" height="32" rx="5"/></svg>
     </div>
     <div class="lock-copy">
       <p class="kick mono rv" data-rv>The lock</p>
       <h2 class="rv" data-rv>Locked means locked.</h2>
-      <p class="lede rv" data-rv>Each pool is created on Meteora with “Permanently lock my liquidity” ticked. Meteora's own warning says it plainly: all tokens deposited are locked for good. The liquidity can't be removed by us or by anyone else. It still earns fees, and the position NFT that holds it can still claim them.</p>
+      <p class="lede rv" data-rv>Each pool's LP tokens go into Raydium's Burn &amp; Earn locker the moment the pool is made. Raydium's own docs say it plainly: once locked, there is no way to get the liquidity back. Not for us, not for anyone. It still earns fees, and the Raydium Fee Key that comes with it can harvest them.</p>
       <div class="lockrows rv" data-rv id="lockRows"></div>
       <ul class="lock-not rv" data-rv>
         <li><b>Locked liquidity is not a price floor.</b> $STABLE can still fall; the pools follow it.</li>
-        <li><b>Locked is not idle.</b> The pools keep trading and keep paying their fees in the asset.</li>
-        <li><b>Locked is checkable.</b> Each pool's page on Meteora shows its permanently locked liquidity.</li>
+        <li><b>Locked is not idle.</b> The pools keep trading, and every fee they earn can still be harvested.</li>
+        <li><b>Locked is checkable.</b> The LP tokens sit in Raydium's locker vault. The rows above read that share straight from the chain.</li>
       </ul>
     </div>
   </div>
@@ -233,6 +317,7 @@
   <div class="wrap">
     <p class="kick mono rv" data-rv>The rules</p>
     <h2 class="rv" data-rv>Written down before launch.</h2>
+    <div class="fee-anat rv" data-rv id="feeAnat"></div>
     <div class="rtable rv" data-rv id="rtable"></div>
   </div>
 </section>
@@ -246,29 +331,40 @@
       <div class="risk rv" data-rv><h3>It can't make volume.</h3><p>The pools earn only from trades. No trades, no fees, no payout. Every figure in the calculator depends on that.</p></div>
       <div class="risk rv" data-rv><h3>It can't overrule an issuer.</h3><p>Tether, Ondo and Circle each keep freeze authority on their tokens, and Ondo's tokens can be paused. If an asset is paused, its share of a round waits until it is unpaused.</p></div>
       <div class="risk rv" data-rv><h3>It can't turn a fund into bars.</h3><p>Silver and oil are paid as fund shares: SLV holds silver bars, USO holds oil futures. Futures can drift from the spot price of a barrel.</p></div>
-      <div class="risk rv" data-rv><h3>It can't remove contract risk.</h3><p>Meteora DAMM v2, SPL Token and Token-2022 are widely used, audited programs. That makes them safer, not risk-free.</p></div>
+      <div class="risk rv" data-rv><h3>It can't remove contract risk.</h3><p>Raydium's pools and its Burn &amp; Earn locker, SPL Token and Token-2022 are widely used programs. That makes them safer, not risk-free.</p></div>
       <div class="risk rv" data-rv><h3>It doesn't run itself.</h3><p>A person signs each payout round from the console. Every round is on chain, so a missed or uneven round shows up in the ledger.</p></div>
       <div class="risk rv" data-rv><h3>It can't promise a price.</h3><p>$STABLE is a memecoin. What it pays you in is stable. The coin itself is not.</p></div>
     </div>
   </div>
 </section>
 
+<!-- ============ GLOSSARY ============ -->
+<section class="words band dark" id="words">
+  <div class="wrap">
+    <p class="kick mono">Vocabulary</p>
+    <h2>Twelve words, defined once.</h2>
+    <div class="gloss" id="gloss"></div>
+  </div>
+</section>
+
 <!-- ============ FAQ ============ -->
-<section class="faq band dark" id="faq">
+<section class="faq band" id="faq">
   <div class="wrap">
     <p class="kick mono rv" data-rv>FAQ</p>
     <h2 class="rv" data-rv>Asked before you ask.</h2>
     <div class="qs" id="qs">
       <details><summary>What do I do to get paid?</summary><p>Hold 500,000 $STABLE or more in a normal wallet when the snapshot runs. There is nothing to claim, stake or sign. Payouts arrive in your wallet as XAUt0, SLVon, USOon and USDC.</p></details>
       <details><summary>Do I need token accounts for gold, silver and oil?</summary><p>No. Each payout transaction creates your token account if it doesn't exist yet. The operator pays the rent.</p></details>
-      <details><summary>When are payouts?</summary><p>In rounds. The four pools' fees are claimed, then each asset is split and sent from the console. Every round shows up in the ledger with its transactions, so you can check timing as well as amounts.</p></details>
-      <details><summary>Where does the money come from?</summary><p>From swaps through the four pools: buys, sells, and arbitrage between the main $STABLE market and the asset pools. Each swap pays the pool fee in the asset. The creator fees from the main market are also claimed, bought into the four assets on Jupiter and added to the next round.</p></details>
+      <details><summary>When are payouts?</summary><p>In rounds. The four Fee Keys harvest each pool's fees, each asset is split and sent from the console, and the $STABLE side is burned. Every round shows up in the ledger with its transactions, so you can check timing as well as amounts.</p></details>
+      <details><summary>Where does the money come from?</summary><p>From swaps through the four pools: buys, sells, and arbitrage between the main $STABLE market and the asset pools. Each swap pays 1% into the pool, and 84% of that belongs to the locked liquidity. Any creator fees $STABLE earns on its own Raydium market are also claimed, bought into the four assets on Jupiter and added to the next round.</p></details>
       <details><summary>Why would anyone trade through the asset pools?</summary><p>Because prices drift apart. When $STABLE moves on its main market, the four pools are briefly mispriced against it. Arbitrage bots trade them back into line and pay the fee every time. Jupiter also routes ordinary buys through a pool whenever that pool gives the best price.</p></details>
-      <details><summary>Can the liquidity be pulled?</summary><p>No. Each pool's liquidity is permanently locked on Meteora when the pool is created. Only the fees can be claimed. Each pool's page on Meteora shows this.</p></details>
+      <details><summary>Can the liquidity be pulled?</summary><p>No. Each pool's LP tokens go into Raydium's Burn &amp; Earn locker when the pool is created, and there is no way to take them back out. Only the fees can be harvested, with the Fee Key. The Lock section reads the locked share from the chain.</p></details>
+      <details><summary>Why burn the $STABLE side?</summary><p>A Raydium harvest always comes out as both tokens of the pool. Paying you in $STABLE would be paying you in the coin itself, which is what STABLE exists to avoid. So that half is burned in the same round, on chain, where the ledger shows it.</p></details>
+      <details><summary>Why Raydium?</summary><p>Raydium's standard pools take all four assets: XAUt0 and USDC as they are, and Ondo's SLVon and USOon through whitelist accounts Raydium has already put on chain. Burn &amp; Earn locks the liquidity for good and keeps paying its fees to a Fee Key.</p></details>
       <details><summary>Is the oil real oil?</summary><p>It's USOon, a token that tracks the United States Oil Fund (USO), which holds WTI crude futures, not barrels. Silver is SLVon, tracking the iShares Silver Trust, which holds silver bars. Gold is XAUt0: one token is one troy ounce of physical gold. Dollars are USDC.</p></details>
       <details><summary>Can an issuer freeze a payout?</summary><p>Tether, Ondo and Circle keep freeze authority on their tokens, as regulated issuers do on Solana. The Papers section shows each token's authorities and pause state, read live from the chain.</p></details>
-      <details><summary>Are the numbers on this site real?</summary><p>Prices come from Jupiter, token data from Solana and Jupiter, and pool data from Meteora's API. Where a number doesn't exist yet, such as a pool before it's created, the site shows a dash.</p></details>
-      <details><summary>Who is the operator?</summary><p>One wallet that holds the four position NFTs and signs payout rounds. Its address is published here at launch, and every round it signs is on chain.</p></details>
+      <details><summary>Are the numbers on this site real?</summary><p>Prices come from Jupiter, token data from Solana and Jupiter, and pool data from Raydium's API and the chain. Where a number doesn't exist yet, such as a pool before it's created, the site shows a dash.</p></details>
+      <details><summary>Who is the operator?</summary><p>One wallet that holds the four Raydium Fee Keys, harvests the fees and signs payout rounds and burns. Its address is published here at launch, and everything it signs is on chain.</p></details>
       <details><summary>Is this an investment?</summary><p>No. It's a memecoin with a payout mechanic. Payouts depend on trading and can be zero. This isn't financial advice.</p></details>
     </div>
   </div>
@@ -279,14 +375,14 @@
   <div class="finish-bg"><img src="assets/img/run.webp" alt="" loading="lazy" width="2048" height="688"></div>
   <div class="herd" aria-hidden="true"><i class="sprite s1"></i><i class="sprite s2"></i><i class="sprite s3"></i></div>
   <div class="finish-in">
-    <h2 class="word small" aria-label="Stable"><span class="word-in">Stable</span></h2>
-    <p class="tag">The only stable thing in the trenches.</p>
+    <h2 class="tag big">The only stable thing<br>in the trenches.</h2>
     <div class="cta" id="endCta"><a class="btn" href="#top">Back to the top</a><a class="btn ghost" href="#wallet">Check a wallet</a></div>
     <div class="ca" id="caBox2"></div>
   </div>
 </section>
 </main>
 
+<nav class="dots" id="dots" aria-label="Jump to a section"></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/live.js"></script>
@@ -294,5 +390,7 @@
 <script src="assets/js/motion.js"></script>
 <script src="assets/js/wallet.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/more.js"></script>
+<script type="module" src="assets/js/stage3d.js"></script>
 </body>
 </html>
