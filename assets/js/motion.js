@@ -64,7 +64,7 @@
     $$('h2, .tag.big, .stall .info h3, .risk h3, .paper-top h3, .lempty b', root).forEach((el) => { if (!el.dataset.split) { split(el); io.observe(el); } });
     $$('.kick', root).forEach((el) => { if (!el.dataset.obs) { el.dataset.obs = 1; io.observe(el); } });
     $$('.prows dd, .wstat b, .crow .v b', root).forEach((el) => { if (!el.dataset.obs && !el.children.length && /\d/.test(el.textContent)) { el.dataset.obs = 1; el.setAttribute('data-cnt', ''); io.observe(el); } });
-    $$('.rtable, .risk-grid, .qs, .paper-grid, .calmrows, .tiles, .lockrows, .intro-pts, .lfilter', root).forEach((el) => { if (!el.classList.contains('stag')) { el.classList.add('stag'); [...el.children].forEach((c, i) => c.style.setProperty('--si', i)); io.observe(el); } });
+    $$('.rtable, .risk-grid, .qs, .paper-grid, .calmrows, .tiles, .lockrows, .intro-pts, .lfilter, .gloss, .cvrows, .seg', root).forEach((el) => { if (!el.classList.contains('stag')) { el.classList.add('stag'); [...el.children].forEach((c, i) => c.style.setProperty('--si', i)); io.observe(el); } });
   };
   // repaint-safe: when app.js rewrites a block, re-scan it
   const mo = new MutationObserver((ms) => { for (const m of ms) if (m.target && m.target.nodeType === 1) M.scan(m.target); });
@@ -91,10 +91,10 @@
   function tilt() {
     if (!FINE || RM) return;
     document.addEventListener('mousemove', (e) => {
-      const c = e.target.closest('.paper,.risk,.crow,.prow,.calc-in,.calc-out,.wcard,.lockrow,.verify');
+      const c = e.target.closest('.paper,.risk,.crow,.prow,.calc-out,.wcard,.lockrow,.verify,.arb-out,.routes,.fee-anat,.cvrow,.slist li');
       $$('.tilt').forEach((x) => { if (x !== c) { x.classList.remove('tilt'); x.style.transform = ''; } });
       if (!c) return; const r = c.getBoundingClientRect(); const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
-      const k = c.matches('.paper,.calc-in,.calc-out,.wcard') ? 3.5 : 6;
+      const k = c.matches('.paper,.calc-out,.wcard,.arb-out,.routes,.fee-anat') ? 3 : 6;
       c.classList.add('tilt'); c.style.transform = `perspective(900px) rotateX(${(-py * k).toFixed(2)}deg) rotateY(${(px * k).toFixed(2)}deg) translateZ(0)`;
       c.style.setProperty('--mx', ((px + 0.5) * 100).toFixed(1) + '%'); c.style.setProperty('--my', ((py + 0.5) * 100).toFixed(1) + '%');
     }, { passive: true });

@@ -4,6 +4,7 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const A = C.assets, byKey = Object.fromEntries(A.map((a) => [a.key, a]));
   const DASH = '—';
+  const keepPct = 100 - C.raydiumProtocol - C.raydiumTreasury; // what stays with the locked liquidity: 84%
 
   // ---------- formatting
   const nf = (d) => new Intl.NumberFormat('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -23,7 +24,7 @@
 
   // ---------- launch links (only when set)
   function launchBits() {
-    const buy = C.ca ? 'https://pump.fun/coin/' + C.ca : null, chart = C.ca ? 'https://dexscreener.com/solana/' + C.ca : null;
+    const buy = C.ca ? 'https://raydium.io/swap/?inputMint=sol&outputMint=' + C.ca : null, chart = C.ca ? 'https://dexscreener.com/solana/' + C.ca : null;
     if (buy) { $('#navBuy').href = buy; $('#navBuy').hidden = false; }
     if (C.x) { $('#navX').href = C.x; $('#navX').hidden = false; }
     const pill = C.ca
@@ -49,13 +50,13 @@
           <div class="px"><b class="mono" data-price="${a.key}">${DASH}</b><span class="mono" data-chg="${a.key}"></span><em>live · Jupiter</em></div>
           <dl class="facts">
             <div><dt>Paid in</dt><dd>${a.sym} · ${a.issuer}</dd></div>
-            <div><dt>Fee taken in</dt><dd>${a.sym} only</dd></div>
-            <div><dt>Liquidity</dt><dd data-locked="${a.key}">Locked at creation</dd></div>
-            <div><dt>Pool</dt><dd data-pool="${a.key}">${a.pool ? `<a href="https://app.meteora.ag/dammv2/${a.pool}" target="_blank" rel="noopener">${short(a.pool)}</a>` : DASH}</dd></div>
+            <div><dt>Fee tier</dt><dd>${nf(0).format(C.poolFeePct)}% · ${keepPct}% stays locked</dd></div>
+            <div><dt>Liquidity</dt><dd data-locked="${a.key}">Burn &amp; Earn at creation</dd></div>
+            <div><dt>Raydium pool</dt><dd data-pool="${a.key}">${a.pool ? `<a href="${solscan(a.pool)}" target="_blank" rel="noopener">${short(a.pool)}</a>` : DASH}</dd></div>
             <div><dt>Pool TVL</dt><dd data-tvl="${a.key}">${DASH}</dd></div>
             <div><dt>Fees, 24h</dt><dd data-fees="${a.key}">${DASH}</dd></div>
             <div><dt>Token type</dt><dd>${a.program === 't22' ? 'Token-2022' : 'SPL Token'}</dd></div>
-            <div><dt>Meteora support</dt><dd data-badge="${a.key}">${a.program === 't22' ? DASH : 'No badge needed'}</dd></div>
+            <div><dt>Raydium whitelist</dt><dd data-support="${a.key}">${a.program === 't22' ? DASH : 'Not needed'}</dd></div>
           </dl>
         </div>
         <div class="lockbadge">${lockSvg}<span>LOCKED</span></div>`;
@@ -68,13 +69,13 @@
       const p = price(a), c = chg(a);
       $$(`[data-price="${a.key}"]`).forEach((el) => { if (p != null) FX.count(el, p, usd, 1100); else el.textContent = usd(p); });
       $$(`[data-chg="${a.key}"]`).forEach((el) => { el.textContent = c == null ? '' : pct(c) + ' 24h'; el.className = 'mono ' + cls(c); });
-      if (a.program === 't22' && a.key in L.badges) $$(`[data-badge="${a.key}"]`).forEach((el) => (el.textContent = L.badges[a.key] ? 'Token badge on chain' : 'Needs a token badge'));
-      const pool = L.pools[a.key];
+      if (a.program === 't22' && a.key in L.support) $$(`[data-support="${a.key}"]`).forEach((el) => (el.textContent = L.support[a.key] ? 'On chain ✓' : 'Not whitelisted'));
+      const pool = L.pools[a.key], lk = L.locks[a.key];
       if (pool) {
         $$(`[data-tvl="${a.key}"]`).forEach((el) => (el.textContent = usd(pool.tvl)));
-        $$(`[data-fees="${a.key}"]`).forEach((el) => (el.textContent = usd(pool.fees && pool.fees['24h'])));
-        $$(`[data-locked="${a.key}"]`).forEach((el) => (el.textContent = Number(pool.permanent_lock_liquidity) > 0 ? 'Permanently locked ✓' : 'Not locked yet'));
+        $$(`[data-fees="${a.key}"]`).forEach((el) => (el.textContent = usd(pool.day && pool.day.volumeFee)));
       }
+      if (lk) $$(`[data-locked="${a.key}"]`).forEach((el) => (el.textContent = lk.pct == null ? DASH : lk.pct >= 99 ? `${nf(2).format(lk.pct)}% in Burn & Earn ✓` : `${nf(2).format(lk.pct)}% locked`));
     }
   }
 
@@ -113,25 +114,27 @@
 
   // ---------- payday calculator
   const calc = { per: 1 };
+  const TIERS = [0.25, 0.3, 0.5, 1, 1.5, 2, 2.5, 4]; // Raydium CPMM fee tiers open to anyone (api-v3 /main/cpmm-config, 16 Dec 2026)
   function fill(r) { const p = (r.value - r.min) / (r.max - r.min) * 100; r.style.setProperty('--f', p + '%'); }
   function paintCalc() {
-    const bag = +$('#iBag').value, vol = +$('#iVol').value, fee = +$('#iFee').value, elig = Math.max(+$('#iElig').value, bag);
+    const bag = +$('#iBag').value, vol = +$('#iVol').value, fee = TIERS[+$('#iFee').value] || C.poolFeePct, elig = Math.max(+$('#iElig').value, bag);
     $$('.calc input[type=range]').forEach(fill);
     $('#oBag').textContent = big(bag) + ' $STABLE'; $('#oVol').textContent = usd(vol) + ' / day'; $('#oFee').textContent = nf(2).format(fee) + '%'; $('#oElig').textContent = big(elig);
-    const share = bag / elig, keep = 1 - C.meteoraShare / 100, d = calc.per;
-    let total = 0;
+    const share = bag / elig, keep = keepPct / 100 / 2, d = calc.per; // half of what the lock earns comes out as the asset
+    let total = 0, burn = 0;
     $('#payrows').innerHTML = A.map((a) => {
-      const usdv = vol * fee / 100 * keep * share * d; total += usdv; const p = price(a);
+      const usdv = vol * fee / 100 * keep * share * d; total += usdv; burn += vol * fee / 100 * keep * d; const p = price(a);
       const u = p ? usdv / p : null;
       return `<div class="prow"><img src="${a.img}" alt=""><div><h4>${a.name}</h4><p>${a.sym} · pool fees ${usd(vol * fee / 100 * d)}</p></div><div class="v"><b>${u == null ? DASH : units(u) + ' ' + (a.key === 'gold' ? 'oz' : a.sym)}</b><span>${usd(usdv)}</span></div></div>`;
     }).join('');
     FX.count($('#payTotal'), total, usd, 450);
     $('#payShare').textContent = `your share of each split: ${nf(3).format(share * 100)}% · per ${d === 1 ? 'day' : d === 7 ? 'week' : 'month'}`;
+    $('#payBurn').textContent = `Same ${d === 1 ? 'day' : d === 7 ? 'week' : 'month'}: ${usd(burn)} of $STABLE burned across the four pools.`;
   }
   function bindCalc() {
     $$('.calc input[type=range]').forEach((r) => r.addEventListener('input', paintCalc));
     $$('.per button').forEach((b) => b.addEventListener('click', () => { $$('.per button').forEach((x) => x.classList.toggle('on', x === b)); calc.per = +b.dataset.per; paintCalc(); }));
-    $('#iFee').value = C.poolFeePct;
+    $('#iFee').value = Math.max(0, TIERS.indexOf(C.poolFeePct));
     paintCalc();
   }
 
@@ -174,12 +177,14 @@
   // ---------- ledger
   let lf = 'all';
   function paintLedger() {
-    const t = $('#ltable'); const rows = (L.ledger || []).filter((r) => lf === 'all' || r.asset === lf);
+    const t = $('#ltable'); const rows = (L.ledger || []).filter((r) => lf === 'all' || (lf === 'burn' ? r.kind === 'burn' : r.kind !== 'burn' && r.asset === lf));
     if (L.ledger === null) { t.innerHTML = `<div class="lempty"><p class="mono">Reading the tag address…</p></div>`; return; }
     if (!rows.length) {
-      t.innerHTML = `<div class="lempty"><b>No rounds yet.</b>The first payout appears here with its transaction, wallets and amounts${lf !== 'all' ? ' for ' + byKey[lf].name.toLowerCase() : ''}.</div>`; return;
+      t.innerHTML = lf === 'burn' ? `<div class="lempty"><b>No burns yet.</b>Every round burns the $STABLE side of its harvest. The first burn appears here with its transaction and amount.</div>`
+        : `<div class="lempty"><b>No rounds yet.</b>The first payout appears here with its transaction, wallets and amounts${lf !== 'all' ? ' for ' + byKey[lf].name.toLowerCase() : ''}.</div>`; return;
     }
     t.innerHTML = `<div class="lrow head"><span>When</span><span>Round</span><span>Asset</span><span>Paid</span><span>Tx</span></div>` + rows.slice(0, 40).map((r) => {
+      if (r.kind === 'burn') return `<div class="lrow burn"><span>${r.time ? ago(r.time) : DASH}</span><span>#${r.round}</span><span>Burn${byKey[r.asset] ? ' · ' + byKey[r.asset].name : ''}</span><span>${big(r.burned / 10 ** r.dec)} $STABLE burned</span><a href="${solscan(r.sig, 'tx')}" target="_blank" rel="noopener">${short(r.sig)}</a></div>`;
       const a = byKey[r.asset]; const sum = r.paid.reduce((s, p) => s + p.raw, 0) / 10 ** r.dec;
       return `<div class="lrow"><span>${r.time ? ago(r.time) : DASH}</span><span>#${r.round} · ${r.part}</span><span style="color:${a ? a.tint : 'inherit'}">${a ? a.name : r.asset}</span><span>${units(sum)} ${a ? a.sym : ''} → ${r.paid.length} wallets</span><a href="${solscan(r.sig, 'tx')}" target="_blank" rel="noopener">${short(r.sig)}</a></div>`;
     }).join('');
@@ -222,8 +227,10 @@
         if (ex.transferHook) h += row('Transfer hook program', ex.transferHook.programId ? short(ex.transferHook.programId) : 'None set');
         if (ex.scaledUiAmountConfig) h += row('UI multiplier', ex.scaledUiAmountConfig.multiplier || DASH);
       }
-      h += row('Meteora DAMM v2', a.program === 't22' ? (a.key in L.badges ? (L.badges[a.key] ? 'Token badge on chain ✓' : 'Needs a token badge') : DASH) : 'Plain SPL token · no badge needed');
-      if (a.key === 'oil' && L.proof) h += row('Already pooled', `<a href="https://app.meteora.ag/dammv2/${C.proofPool}" target="_blank" rel="noopener">USOon–USDC on DAMM v2</a> · TVL ${usd(L.proof.tvl)}`, true);
+      const sp = C.raydium.support[a.key];
+      h += row('Raydium pools', a.program === 't22' ? (a.key in L.support ? (L.support[a.key] ? `Whitelisted on chain ✓ · <a href="${solscan(sp)}" target="_blank" rel="noopener">${short(sp)}</a>` : 'Not whitelisted') : DASH) : 'Classic SPL token · accepted as is', a.program === 't22');
+      const dp = L.depth[a.key];
+      if (dp) h += row('On Raydium today', dp.count ? `${nf(0).format(dp.count)}${dp.more ? '+' : ''} pool${dp.count === 1 ? '' : 's'} · ${dp.top && dp.top.tvl >= 1 ? `deepest <a href="${solscan(dp.top.id)}" target="_blank" rel="noopener">${dp.top.pair}</a> · TVL ${usd(dp.top.tvl)}` : 'none holds liquidity yet'}` : 'No Raydium pool yet. STABLE / ' + a.sym + ' would be the first.', true);
       h += row('Mint', `<a href="${solscan(a.mint, 'token')}" target="_blank" rel="noopener">${a.mint}</a>`, true);
       el.innerHTML = h;
     }
@@ -232,27 +239,28 @@
   // ---------- lock rows + rules
   function paintLock() {
     $('#lockRows').innerHTML = A.map((a) => {
-      const p = L.pools[a.key];
-      const v = !a.pool ? 'Created at launch' : p ? (Number(p.permanent_lock_liquidity) > 0 ? 'Permanently locked ✓' : 'Not locked') : DASH;
-      return `<div class="lockrow"><span>STABLE / ${a.sym}</span><b>${a.pool ? `<a href="https://app.meteora.ag/dammv2/${a.pool}" target="_blank" rel="noopener">${v}</a>` : v}</b></div>`;
+      const lk = L.locks[a.key];
+      const v = !a.pool ? 'Created at launch' : lk ? (lk.pct == null ? DASH : `${nf(2).format(lk.pct)}% of LP locked${lk.pct >= 99 ? ' ✓' : ''}`) : 'Reading the chain…';
+      return `<div class="lockrow"><span>STABLE / ${a.sym}</span><b>${lk ? `<a href="${solscan(lk.vault)}" target="_blank" rel="noopener">${v}</a>` : v}</b></div>`;
     }).join('');
   }
   function renderRules() {
     const rows = [
-      ['Pools', `<b>Four</b>, all Meteora DAMM v2: STABLE / ${A.map((a) => a.sym).join(', STABLE / ')}.`],
-      ['Fee collection', '<b>Quote</b>: every fee is taken in token B, the asset, on both swap directions.'],
-      ['Pool fee', `<b>${nf(2).format(C.poolFeePct)}%</b> per swap through an asset pool.`],
-      ["Meteora's cut", `<b>${C.meteoraShare}%</b> of each fee, Meteora's protocol share. The rest stays with the position.`],
-      ["Holders' cut", '<b>100%</b> of what the four locked positions earn, paid in the asset that earned it.'],
-      ['Liquidity', '<b>Permanently locked</b> when each pool is created. It can never be withdrawn.'],
-      ['Main-market creator fees', 'Claimed in SOL, bought into the four assets on Jupiter, and added to the next round.'],
+      ['Pools', `<b>Four</b> Raydium CPMM pools: STABLE / ${A.map((a) => a.sym).join(', STABLE / ')}.`],
+      ['Fee tier', `<b>${nf(0).format(C.poolFeePct)}%</b> per swap, Raydium's 1% config (index 1, read on chain).`],
+      ["Raydium's cut", `<b>${C.raydiumProtocol + C.raydiumTreasury}%</b> of each fee: ${C.raydiumProtocol}% protocol, ${C.raydiumTreasury}% treasury. The other <b>${keepPct}%</b> stays in the pool with the locked liquidity.`],
+      ['Liquidity', "All LP tokens go into <b>Raydium's Burn &amp; Earn</b> locker when each pool is created. They can never be withdrawn."],
+      ['Harvest', 'The four <b>Raydium Fee Keys</b>, held by the operator, take out only the fees. They come out as both tokens of the pool.'],
+      ["Holders' cut", '<b>100%</b> of the asset side of every harvest, paid in that asset.'],
+      ['$STABLE side', '<b>Burned</b> in the same round, memo <code>stable:burn:round:asset</code>. Never sold, never paid out.'],
+      ['Main-market creator fees', 'Any creator fees $STABLE earns on its own Raydium market are claimed, bought into the four assets on Jupiter and added to the next round.'],
       ['Who gets paid', `Every wallet holding <b>${nf(0).format(C.minHold)} $STABLE</b> or more at the snapshot.`],
-      ['Left out', 'Pools, vaults and other program-owned accounts (off-curve owners), the operator, and any wallet listed in the config.'],
+      ['Left out', 'Pools, vaults, lockers and other program-owned accounts (off-curve owners), the operator, and any wallet listed in the config.'],
       ['Split', 'By bag size, separately for each asset.'],
       ['Small shares', `A share worth under <b>$${C.dustUsd.toFixed(2)}</b> isn't sent. It rolls into the next round.`],
       ['Transactions', `${C.perTx} wallets per transaction, each with the memo <code>stable:pay:round:asset:part</code> and 0 SOL sent to the tag address.`],
       ['Paused asset', "If an issuer pauses a token, that asset's share waits. It is never swapped into something else."],
-      ['Operator', C.operator ? `<a class="mono" href="${solscan(C.operator)}" target="_blank" rel="noopener">${C.operator}</a> holds the four position NFTs and signs every round.` : 'One wallet holds the four position NFTs and signs every round. Its address is published here at launch.']
+      ['Operator', C.operator ? `<a class="mono" href="${solscan(C.operator)}" target="_blank" rel="noopener">${C.operator}</a> holds the four Fee Keys and signs every round.` : 'One wallet holds the four Fee Keys and signs every round. Its address is published here at launch.']
     ];
     $('#rtable').innerHTML = rows.map(([k, v]) => `<div class="rrow"><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   }
@@ -265,8 +273,9 @@
   }
 
   // ---------- load + refresh
-  async function safe(f) { try { await f(); } catch (e) { console.warn('[stable]', e && e.message); } }
-  async function refreshPrices() { await safe(L.loadPrices); paintTicker(); paintStalls(); paintDuel(); paintCalc(); paintPapers(); }
+  const ping = () => document.dispatchEvent(new Event('stable:data'));
+  async function safe(f) { try { await f(); } catch (e) { console.warn('[stable]', e && e.message); } ping(); }
+  async function refreshPrices() { await safe(L.loadPrices); paintTicker(); paintStalls(); paintDuel(); paintCalc(); paintPapers(); ping(); }
   async function boot() {
     launchBits(); renderStalls(); renderPapers(); renderRules(); paintLock(); bindCalc(); bindWallet(); bindLedger(); bindMenu();
     FX.start(); paintLedger();
@@ -275,11 +284,13 @@
     safe(async () => { await L.loadTokens(); paintPapers(); });
     safe(async () => { await L.loadMints(); paintPapers(); paintStalls(); });
     safe(async () => { await L.loadPools(); paintStalls(); paintLock(); paintPapers(); });
+    safe(async () => { await L.loadDepth(); paintPapers(); });
     safe(async () => { await L.loadLedger(); paintLedger(); }).then(() => { if (L.ledger === null) { L.ledger = []; paintLedger(); } });
     setInterval(refreshPrices, 30000);
     setInterval(() => safe(async () => { await L.loadTrending(); paintDuel(); }), 60000);
     setInterval(() => safe(async () => { await L.loadPools(); paintStalls(); paintLock(); }), 60000);
     setInterval(() => safe(async () => { await L.loadLedger(); paintLedger(); }), 90000);
+    setInterval(() => safe(async () => { await L.loadDepth(); paintPapers(); }), 600000);
     FX.reveal();
   }
   document.addEventListener('DOMContentLoaded', boot);

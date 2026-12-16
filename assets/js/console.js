@@ -1,4 +1,5 @@
-// STABLE operator console: snapshot -> plan -> build -> sign in the wallet -> send -> confirm. Uses the same payout.js the tests run.
+// STABLE operator console: snapshot -> plan -> build -> sign in the wallet -> send -> confirm, then burn the $STABLE side.
+// Uses the same payout.js the tests run.
 (function () {
   const C = window.STABLE, L = window.LIVE, web3 = window.solanaWeb3, P = window.StablePayout(web3);
   const $ = (s) => document.querySelector(s);
@@ -21,14 +22,20 @@
       const w = await L.walletBalances(sess.address);
       $('#cPools').innerHTML = A.map((a) => {
         const t = w.tokens[a.mint];
-        return `<div>${a.name} · ${a.sym}<b>${t ? fmt(t.raw, t.dec) : '0'}</b>${a.pool ? `<a href="https://app.meteora.ag/dammv2/${a.pool}" target="_blank" rel="noopener">Open pool ${short(a.pool)}</a>` : '<span class="warn">Pool not set in config.js</span>'}</div>`;
+        return `<div>${a.name} · ${a.sym}<b>${t ? fmt(t.raw, t.dec) : '0'}</b>${poolLink(a)}</div>`;
       }).join('');
+      const st = C.ca ? w.tokens[C.ca] : null;
+      $('#bBal').textContent = C.ca ? `Operator holds ${st ? fmt(st.raw, st.dec) : '0'} $STABLE from harvests.` : 'Set the $STABLE mint (ca) in config.js first.';
+      if (st && st.raw > 0n && !$('#bAmt').value) $('#bAmt').value = String(Number(st.raw) / 10 ** st.dec);
+      $('#bBurn').disabled = !C.ca || !st || st.raw === 0n;
       const a = byKey[$('#cAsset').value], t = w.tokens[a.mint];
       $('#cBal').textContent = `Operator holds ${t ? fmt(t.raw, t.dec) : '0'} ${a.sym} · ${w.sol == null ? '—' : w.sol.toFixed(4)} SOL for fees and new token accounts (about 0.002 SOL each).`;
       if (t && !$('#cAmt').value) $('#cAmt').value = String(Number(t.raw) / 10 ** t.dec);
     } catch (e) { $('#cBal').textContent = 'Could not read balances: ' + e.message; }
   }
-  $('#cPools').innerHTML = A.map((a) => `<div>${a.name} · ${a.sym}<b>—</b>${a.pool ? `<a href="https://app.meteora.ag/dammv2/${a.pool}" target="_blank" rel="noopener">Open pool ${short(a.pool)}</a>` : '<span class="warn">Pool not set in config.js</span>'}</div>`).join('');
+  function poolLink(a) { return a.pool ? `<a href="https://solscan.io/account/${a.pool}" target="_blank" rel="noopener">Raydium pool ${short(a.pool)}</a>` + (a.feeKey ? ` · <a href="https://solscan.io/token/${a.feeKey}" target="_blank" rel="noopener">Fee Key</a>` : '') : '<span class="warn">Pool not set in config.js</span>'; }
+  $('#cPools').innerHTML = A.map((a) => `<div>${a.name} · ${a.sym}<b>—</b>${poolLink(a)}</div>`).join('');
+  A.forEach((a) => $('#bAsset').insertAdjacentHTML('beforeend', `<option value="${a.key}">${a.name} pool · ${a.sym}</option>`));
 
   $('#cConnect').addEventListener('click', async () => {
     const s = await window.WALLET.picker(); if (!s) return; if (s.error) return toast(s.error);
@@ -74,7 +81,7 @@
     if (!sess) toast('Connect the operator wallet to send');
   });
   const countWhy = (l) => { const m = {}; l.forEach((x) => (m[x.why] = (m[x.why] || 0) + 1)); return Object.entries(m).map(([k, v]) => v + ' ' + k).join(', ') || 'none'; };
-  function guessDec() { const t = L.tokens[C.ca]; return t && t.decimals != null ? t.decimals : 6; } // pump.fun coins use 6
+  function guessDec() { const t = L.tokens[C.ca]; return t && t.decimals != null ? t.decimals : 6; } // Raydium LaunchLab coins use 6
 
   const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); };
   async function confirm(sig, ms = 75000) {
@@ -110,6 +117,29 @@
       log(`<b>Round ${round} · ${a.name} done.</b> It shows in the public ledger within a minute.`); toast('Round sent'); $('#cPay').textContent = 'Sign and send';
       planned = null; balances();
     } catch (e) { log(`<span class="err">Stopped: ${e.message}</span> ${planned.done || 0} transactions are confirmed and stay paid. Press Sign and send again to continue from transaction ${(planned.done || 0) + 1}; nobody is paid twice.`); $('#cPay').textContent = 'Resume'; $('#cPay').disabled = false; }
+  });
+
+  // ---------- 5 · burn the $STABLE side of the harvest
+  const blog = (h) => { $('#bLog').insertAdjacentHTML('beforeend', '<div>' + h + '</div>'); };
+  $('#bBurn').addEventListener('click', async () => {
+    if (!sess || !C.ca) return toast('Connect the operator wallet');
+    const amt = Number($('#bAmt').value); if (!(amt > 0)) return toast('Enter an amount');
+    $('#bBurn').disabled = true;
+    try {
+      const mi = await L.rpc('getAccountInfo', [C.ca, { encoding: 'jsonParsed' }]);
+      const prog = mi.value.owner, decimals = mi.value.data.parsed.info.decimals;
+      const raw = BigInt(Math.round(amt * 10 ** decimals));
+      const w = await L.walletBalances(sess.address); const st = w.tokens[C.ca];
+      if (!st || st.raw < raw) throw new Error('the operator holds less $STABLE than that');
+      const round = Number($('#bRound').value) || Number($('#cRound').value) || await nextRound();
+      const tx = P.buildBurn({ operator: sess.address, mint: C.ca, decimals, program: prog, amount: raw, round, asset: $('#bAsset').value, tag: C.tag });
+      const bh = await L.rpc('getLatestBlockhash', [{ commitment: 'confirmed' }]); tx.recentBlockhash = bh.value.blockhash;
+      const [signed] = await window.WALLET.signAll(sess, [tx]);
+      const sig = await L.rpc('sendTransaction', [b64(signed), { encoding: 'base64', preflightCommitment: 'confirmed', maxRetries: 5 }]);
+      blog(`Burn sent · <a href="https://solscan.io/tx/${sig}" target="_blank" rel="noopener">${short(sig)}</a>`);
+      await confirm(sig); blog(`<b>Burned ${fmt(raw, decimals)} $STABLE</b> (round ${round}). It shows in the public ledger within a minute.`); toast('Burned');
+      $('#bAmt').value = ''; balances();
+    } catch (e) { blog(`<span class="err">Not burned: ${e.message}</span>`); $('#bBurn').disabled = false; }
   });
 
   L.loadPrices().catch(() => {}); L.loadTokens().catch(() => {});
