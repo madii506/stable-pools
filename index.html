@@ -80,18 +80,30 @@
   </div>
 </section>
 
-<!-- ============ LIVE 3D ============ -->
-<section class="stage" id="stage" data-pin>
+<!-- ============ THE RACE: scroll-driven 3D ============ -->
+<section class="race" id="race" data-pin>
   <div class="pin">
-    <div class="stage-gl" id="stageGL"><span class="stage-load mono">Loading the horse…</span></div>
-    <div class="stage-copy">
-      <p class="kick mono">Four ways to get paid</p>
-      <h2>One horse.<br>Four assets.</h2>
-      <div class="stage-words" id="stageWords"><span style="--c:var(--gold)">Gold</span><span style="--c:var(--silver)">Silver</span><span style="--c:var(--oil)">Oil</span><span style="--c:var(--usd)">Dollars</span></div>
-    </div>
-    <p class="stage-note mono">Move your mouse · scroll to ride around it</p>
+    <div class="race-gl" id="raceGL"><span class="race-load mono">Loading the track…</span></div>
+    <i class="race-lb t" aria-hidden="true"></i><i class="race-lb b" aria-hidden="true"></i>
+    <div class="race-cap" data-p="0.03,0.24"><h2 class="red">Crypto is dumping.</h2></div>
+    <div class="race-cap" data-p="0.27,0.355"><h2>So we built the protocol<br>that does exactly that.</h2></div>
+    <div class="race-cap" data-p="0.355,0.425"><span class="race-script">Stable</span><p class="race-sub mono">Four horses. Four assets.</p></div>
+    <div class="race-lab" data-p="0.425,0.495" style="--c:var(--gold)"><p class="k mono">Pool 1 of 4 · STABLE / XAUt0</p><h3>Gold</h3><p class="d">Tether Gold. 1 token is 1 troy ounce in a Swiss vault.</p><b class="mono" data-race-price="gold" data-odo>—</b></div>
+    <div class="race-lab" data-p="0.495,0.565" style="--c:var(--silver)"><p class="k mono">Pool 2 of 4 · STABLE / SLVon</p><h3>Silver</h3><p class="d">Tracks the iShares Silver Trust, which holds silver bars.</p><b class="mono" data-race-price="silver" data-odo>—</b></div>
+    <div class="race-lab" data-p="0.565,0.635" style="--c:var(--oil)"><p class="k mono">Pool 3 of 4 · STABLE / USOon</p><h3>Oil</h3><p class="d">Tracks the United States Oil Fund.</p><b class="mono" data-race-price="oil" data-odo>—</b></div>
+    <div class="race-lab" data-p="0.635,0.705" style="--c:var(--usd)"><p class="k mono">Pool 4 of 4 · STABLE / USDC</p><h3>Dollars</h3><p class="d">USDC from Circle.</p><b class="mono" data-race-price="usd" data-odo>—</b></div>
+    <div class="race-cap" data-p="0.715,0.80"><h2>One locked Raydium pool<br>per asset.</h2><p class="race-sub mono">Burn &amp; Earn · locked forever</p></div>
+    <div class="race-cap" data-p="0.805,0.89"><h2>Every swap pays 1%.</h2><p class="race-sub mono">84% stays with the locked liquidity</p></div>
+    <div class="race-cap" data-p="0.895,1.02"><h2>The asset goes to holders.<br><span class="g">The $STABLE side is burned.</span></h2></div>
+    <div class="race-bar" aria-hidden="true"><i></i></div>
   </div>
 </section>
+
+<!-- ============ KINETIC TYPE: the four assets ============ -->
+<div class="kin" aria-hidden="true">
+  <div class="kin-row" data-k="0.9"><span>Gold</span><img src="assets/img/gold.webp" alt=""><span class="g">Silver</span><img src="assets/img/silver.webp" alt=""><span>Oil</span><img src="assets/img/oil.webp" alt=""><span class="m">Dollars</span><img src="assets/img/coin.webp" alt=""><span>Gold</span><img src="assets/img/gold.webp" alt=""><span class="g">Silver</span><img src="assets/img/silver.webp" alt=""><span>Oil</span><img src="assets/img/oil.webp" alt=""><span class="m">Dollars</span><img src="assets/img/coin.webp" alt=""><span>Gold</span><img src="assets/img/gold.webp" alt=""><span class="g">Silver</span><img src="assets/img/silver.webp" alt=""><span>Oil</span><img src="assets/img/oil.webp" alt=""><span class="m">Dollars</span><img src="assets/img/coin.webp" alt=""></div>
+  <div class="kin-row out" data-k="-0.9"><span>Hold $STABLE</span><i class="sprite"></i><span class="g">Get paid</span><i class="sprite"></i><span>Hold $STABLE</span><i class="sprite"></i><span class="g">Get paid</span><i class="sprite"></i><span>Hold $STABLE</span><i class="sprite"></i><span class="g">Get paid</span><i class="sprite"></i><span>Hold $STABLE</span><i class="sprite"></i><span class="g">Get paid</span><i class="sprite"></i><span>Hold $STABLE</span><i class="sprite"></i><span class="g">Get paid</span><i class="sprite"></i></div>
+</div>
 
 <!-- ============ THE FOUR STALLS ============ -->
 <section class="stalls" id="pools" data-pin>
@@ -346,6 +358,12 @@
   </div>
 </section>
 
+<!-- ============ KINETIC TYPE: the rules in one line ============ -->
+<div class="kin" aria-hidden="true">
+  <div class="kin-row" data-k="-0.8"><span>Locked forever</span><i class="dot"></i><span class="g">1% every swap</span><i class="dot"></i><span>Paid in the asset</span><i class="dot"></i><span>Locked forever</span><i class="dot"></i><span class="g">1% every swap</span><i class="dot"></i><span>Paid in the asset</span><i class="dot"></i><span>Locked forever</span><i class="dot"></i><span class="g">1% every swap</span><i class="dot"></i><span>Paid in the asset</span><i class="dot"></i></div>
+  <div class="kin-row out" data-k="0.8"><span>The only stable thing in the trenches</span><i class="sprite"></i><span>The only stable thing in the trenches</span><i class="sprite"></i><span>The only stable thing in the trenches</span><i class="sprite"></i></div>
+</div>
+
 <!-- ============ FAQ ============ -->
 <section class="faq band" id="faq">
   <div class="wrap">
@@ -380,6 +398,8 @@
 
 <nav class="dots" id="dots" aria-label="Jump to a section"></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/vendor/lenis/lenis.min.js"></script>
+<script src="assets/js/glide.js"></script>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/live.js"></script>
 <script src="assets/js/fx.js"></script>
@@ -388,6 +408,7 @@
 <script src="assets/js/app.js"></script>
 <script src="assets/js/more.js"></script>
 <script src="assets/js/flair.js"></script>
-<script type="module" src="assets/js/stage3d.js"></script>
+<script src="assets/js/scrollfx.js"></script>
+<script type="module" src="assets/js/race3d.js"></script>
 </body>
 </html>
