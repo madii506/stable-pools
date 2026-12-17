@@ -184,7 +184,7 @@
   // ---------- section dots
   function dots() {
     const nav = $('#dots'); if (!nav) return;
-    const S = [['top', 'Top'], ['manifesto', 'Why'], ['trenches', 'Trenches'], ['stage', '3D'], ['pools', 'Pools'], ['ride', 'How'], ['arb', 'Engine'], ['payday', 'Payday'], ['live', 'Live'], ['wallet', 'Wallet'], ['ledger', 'Ledger'], ['status', 'Board'], ['papers', 'Papers'], ['lock', 'Lock'], ['rules', 'Rules'], ['risks', 'Risks'], ['words', 'Words'], ['faq', 'FAQ']].filter(([id]) => document.getElementById(id));
+    const S = [['top', 'Top'], ['manifesto', 'Why'], ['trenches', 'Trenches'], ['race', 'Race'], ['pools', 'Pools'], ['ride', 'How'], ['arb', 'Engine'], ['payday', 'Payday'], ['live', 'Live'], ['wallet', 'Wallet'], ['ledger', 'Ledger'], ['status', 'Board'], ['papers', 'Papers'], ['lock', 'Lock'], ['rules', 'Rules'], ['risks', 'Risks'], ['words', 'Words'], ['faq', 'FAQ']].filter(([id]) => document.getElementById(id));
     nav.innerHTML = S.map(([id, t]) => `<a href="#${id}" data-id="${id}"><span>${t}</span></a>`).join('');
     const paint = () => { let cur = S[0][0]; for (const [id] of S) { const el = document.getElementById(id); if (el.getBoundingClientRect().top < innerHeight * 0.5) cur = id; } $$('a', nav).forEach((a) => a.classList.toggle('on', a.dataset.id === cur)); nav.classList.toggle('show', scrollY > innerHeight * 0.5); };
     addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true }); paint();

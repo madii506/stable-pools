@@ -38,9 +38,9 @@
   function hero(p0) {
     const bg = document.getElementById('heroBg'), hero = document.querySelector('.hero'); if (!hero) return;
     const y = scrollY, h = hero.offsetHeight; if (y > h * 1.2) return;
-    if (bg) bg.style.transform = `translate3d(0,${y * 0.28}px,0) scale(${1 + y / h * 0.08})`;
+    if (bg) bg.style.transform = `translate3d(0,${y * 0.28}px,0) scale(${1 + y / h * 0.22})`;
     hero.querySelector('.hero-in').style.setProperty('--hy', (y * 0.18) + 'px');
-    hero.querySelector('.hero-in').style.setProperty('--ho', String(clamp(1 - y / (h * 0.75))));
+    hero.querySelector('.hero-in').style.setProperty('--ho', String(clamp(1 - y / (h * 0.9))));
   }
   function duel() {
     const s = document.getElementById('trenches'); if (!s || !desktop()) return;
