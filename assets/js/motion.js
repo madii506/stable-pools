@@ -104,18 +104,21 @@
   function dust() {
     if (RM) return;
     const cv = document.createElement('canvas'); cv.className = 'dust'; document.body.appendChild(cv);
-    const x = cv.getContext('2d'); const dpr = Math.min(1.5, devicePixelRatio || 1); let W, H, P = [];
+    const x = cv.getContext('2d'); const dpr = 1; let W, H, P = []; // specks of 0.4-2px: a 1x canvas is plenty and moves far fewer pixels per frame
     const COLS = ['226,180,84', '150,235,190', '246,238,220'];
     const mk = (y) => ({ x: Math.random() * W, y: y == null ? Math.random() * H : y, r: 0.4 + Math.random() * 1.6, vy: -(0.08 + Math.random() * 0.35), vx: (Math.random() - 0.5) * 0.15, a: 0.15 + Math.random() * 0.5, c: COLS[(Math.random() * 3) | 0], ph: Math.random() * 6.28 });
     const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); P = Array.from({ length: Math.round(W * H / 16000) }, () => mk()); };
     size(); addEventListener('resize', size);
     const T = []; // a short trail of dust behind the cursor
     if (FINE) addEventListener('mousemove', (e) => { const n = Math.min(3, 1 + Math.abs(e.movementX || 0) / 14 | 0); for (let i = 0; i < n && T.length < 140; i++) T.push({ x: e.clientX + (Math.random() - 0.5) * 8, y: e.clientY + (Math.random() - 0.5) * 8, vx: (Math.random() - 0.5) * 0.7, vy: -0.15 - Math.random() * 0.6, r: 0.6 + Math.random() * 1.5, a: 0.85, c: COLS[(Math.random() * 3) | 0] }); }, { passive: true });
+    let skip = false;
     M.dust = (t, vel) => {
+      // while the page rests the dust drifts at 30fps (each step moves twice as far); scrolling and the cursor trail get every frame
+      skip = !skip; const calm = Math.abs(vel) < 0.5 && !T.length; if (calm && skip) return; const k = calm ? 2 : 1;
       x.clearRect(0, 0, W, H);
       for (let i = T.length - 1; i >= 0; i--) { const p = T[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.004; p.a -= 0.014; if (p.a <= 0) { T.splice(i, 1); continue; } x.fillStyle = `rgba(${p.c},${p.a.toFixed(3)})`; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill(); }
       for (const p of P) {
-        p.y += p.vy - vel * 0.35; p.x += p.vx + Math.sin(t / 1400 + p.ph) * 0.12;
+        p.y += (p.vy - vel * 0.35) * k; p.x += (p.vx + Math.sin(t / 1400 + p.ph) * 0.12) * k;
         if (p.y < -10) Object.assign(p, mk(H + 10)); if (p.y > H + 10) Object.assign(p, mk(-10));
         const tw = 0.6 + 0.4 * Math.sin(t / 700 + p.ph * 3);
         x.fillStyle = `rgba(${p.c},${(p.a * tw).toFixed(3)})`;
@@ -130,11 +133,12 @@
     const x = cv.getContext('2d'); const dpr = Math.min(1.5, devicePixelRatio || 1); let W, H, P = [];
     const size = () => { W = pin.clientWidth; H = pin.clientHeight; cv.width = W * dpr; cv.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); };
     size(); addEventListener('resize', size);
+    let near = false, drawn = false; new IntersectionObserver((es) => { near = es[0].isIntersecting; }).observe(pin);
     M.rain = (t) => {
-      const on = document.querySelector('#track .stall.asset.on'); x.clearRect(0, 0, W, H);
-      const r = pin.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      if (!near) { if (drawn) { x.clearRect(0, 0, W, H); P = []; drawn = false; } return; }
+      const on = document.querySelector('#track .stall.asset.on'); x.clearRect(0, 0, W, H); drawn = true;
       if (on && P.length < 70 && Math.random() < 0.5) {
-        const k = on.dataset.key; const tint = getComputedStyle(on).getPropertyValue('--tint').trim() || '#e2b454';
+        const k = on.dataset.key; const tint = on._tint || (on._tint = getComputedStyle(on).getPropertyValue('--tint').trim() || '#e2b454');
         P.push({ k, tint, x: W * (0.05 + Math.random() * 0.5), y: -20, vy: 0.6 + Math.random() * 1.6, s: 3 + Math.random() * 6, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.08, a: 0.35 + Math.random() * 0.45 });
       }
       P = P.filter((p) => p.y < H + 30);
@@ -149,19 +153,30 @@
   }
 
   // ---------- 6. scroll velocity, bands opening, hero mouse parallax, stall object turn
-  let lastY = scrollY, vel = 0;
+  let lastY = scrollY, vel = 0, velS = '', velEls = [], marq = null, bandY = NaN, imgY = NaN, hbS = '', poolsNear = false;
   function frame(t) {
     requestAnimationFrame(frame);
     const y = scrollY; vel += ((y - lastY) - vel) * 0.18; lastY = y;
-    document.documentElement.style.setProperty('--vel', clamp(vel / 40, -1, 1).toFixed(3));
+    // scroll velocity: only the skewed elements read it (registered non-inherited), and the marquee speeds up through its playbackRate
+    const q = clamp(vel / 40, -1, 1), qs = q.toFixed(3);
+    if (qs !== velS) { velS = qs; for (const el of velEls) el.style.setProperty('--vel', qs); if (marq) { const r = 26 / (26 - q * 10); if (marq.updatePlaybackRate) marq.updatePlaybackRate(r); else marq.playbackRate = r; } }
     if (M.cur) M.cur();
     if (document.hidden) return;
     if (M.dust) M.dust(t, vel);
     if (M.rain) M.rain(t);
     if (!RM) {
-      for (const b of bands) { const r = b.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0) continue; b.style.setProperty('--cp', clamp((innerHeight - r.top) / (innerHeight * 0.55)).toFixed(3)); }
-      const hb = document.querySelector('#heroBg img'); if (hb && y < innerHeight) hb.style.translate = `${((mx / innerWidth) - 0.5) * -22}px ${((my / innerHeight) - 0.5) * -14}px`;
-      $$('#track .stall.asset .obj img').forEach((im) => { const r = im.getBoundingClientRect(); const c = (r.left + r.width / 2) / innerWidth - 0.5; im.style.rotate = `y ${(c * -50).toFixed(1)}deg`; });
+      const H = innerHeight;
+      if (y !== bandY) { // bands open as they arrive: read them all, then write
+        bandY = y; const tops = bands.map((b) => b.getBoundingClientRect()), out = [];
+        tops.forEach((r, i) => { if (r.top > H || r.bottom < 0) return; const v = clamp((H - r.top) / (H * 0.55)).toFixed(3); if (v !== bands[i]._cp) out.push([i, v]); });
+        for (const [i, v] of out) { const b = bands[i]; b._cp = v; b.style.setProperty('--cp', v); for (const w of b._wraps) w.style.setProperty('--cp', v); }
+      }
+      const hb = y < H && document.querySelector('#heroBg img');
+      if (hb) { const v = `${((mx / innerWidth) - 0.5) * -22}px ${((my / H) - 0.5) * -14}px`; if (v !== hbS) { hbS = v; hb.style.translate = v; } }
+      if (poolsNear && y !== imgY) { // the stall objects turn as they cross the screen
+        imgY = y; const ims = $$('#track .stall.asset .obj img'), cs = ims.map((im) => { const r = im.getBoundingClientRect(); return (r.left + r.width / 2) / innerWidth - 0.5; });
+        ims.forEach((im, i) => { const v = `y ${(cs[i] * -50).toFixed(1)}deg`; if (im._rot !== v) { im._rot = v; im.style.rotate = v; } });
+      }
     }
   }
   let bands = [];
@@ -174,7 +189,11 @@
   }
 
   M.start = () => {
-    bands = $$('.band');
+    bands = $$('.band'); bands.forEach((b) => { b._wraps = $$('.wrap', b); });
+    velEls = $$('.band h2, .marq, .ticker, .kin');
+    const mq = document.querySelector('.marq-in'); marq = mq && mq.getAnimations ? mq.getAnimations()[0] || null : null;
+    const pools = document.getElementById('pools'); if (pools) new IntersectionObserver((es) => { poolsNear = es[0].isIntersecting; imgY = NaN; }, { rootMargin: '200px 0px' }).observe(pools);
+    const again = () => { bandY = NaN; imgY = NaN; }; addEventListener('resize', again); if (window.ResizeObserver) new ResizeObserver(again).observe(document.body);
     herds(); M.scan(); cursor(); magnetic(); tilt(); dust(); rain();
     mo.observe(document.querySelector('main'), { childList: true, subtree: true });
     requestAnimationFrame(frame);

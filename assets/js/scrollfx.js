@@ -7,7 +7,11 @@
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const onScreen = (el, m = 0) => { const r = el.getBoundingClientRect(); return r.bottom > -m && r.top < innerHeight + m; };
   const tasks = []; let queued = false;
-  const run = () => { queued = false; for (const f of tasks) { try { f(); } catch (e) { /* one effect failing never stops the others */ } } };
+  const run = () => {
+    queued = false; const writes = [];
+    for (const f of tasks) { try { const w = f(); if (typeof w === 'function') writes.push(w); } catch (e) { /* one effect failing never stops the others */ } }
+    for (const w of writes) { try { w(); } catch (e) { /* same */ } }
+  };
   const onScroll = (f) => { tasks.push(f); };
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(run); } }, { passive: true });
   addEventListener('resize', () => requestAnimationFrame(run));
@@ -21,10 +25,13 @@
       const c = h1.getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height / 2;
       words.forEach((w, i) => { const r = w.getBoundingClientRect(); w._dx = r.left + r.width / 2 - cx; w._dy = r.top + r.height / 2 - cy; w.style.transform = saved[i]; });
     };
-    addEventListener('resize', () => { if (words.length) { measure(); last = -1; } });
+    let hh = 0;
+    addEventListener('resize', () => { hh = 0; if (words.length) { measure(); last = -1; } });
     onScroll(() => {
       if (!words.length) { words = $$('.w', h1); if (!words.length) return; measure(); }
-      const p = clamp(scrollY / (hero.offsetHeight * 0.85)); if (p === last) return; last = p;
+      if (!hh) hh = hero.offsetHeight;
+      const p = clamp(scrollY / (hh * 0.85)); if (p === last) return; last = p;
+      return () => {
       const k = p * p * (3 - 2 * p);
       // the small print under the headline gets out of the way first, so the giant words fly over a clear stage
       for (const el of h1.parentElement.children) if (el !== h1) el.style.filter = p ? `opacity(${Math.max(0, 1 - p * 2.8).toFixed(3)})` : '';
@@ -33,6 +40,7 @@
         const spin = (i % 2 ? 1 : -1) * 9 * k;
         w.style.transform = `translate3d(${(w._dx * 2.4 * k).toFixed(1)}px,${(w._dy * 3.2 * k).toFixed(1)}px,0) rotate(${spin.toFixed(2)}deg) scale(${(1 + 1.9 * k).toFixed(3)})`;
       });
+      };
     });
   }
 
@@ -43,20 +51,23 @@
     onScroll(() => {
       if (!onScreen(sec, 100)) return;
       const r = pad.getBoundingClientRect(); const p = clamp((innerHeight * 0.92 - r.top) / (innerHeight * 0.55));
-      pad.style.setProperty('--lk', (p * p * (3 - 2 * p)).toFixed(3)); pad.classList.toggle('shut', p >= 1);
+      return () => { pad.style.setProperty('--lk', (p * p * (3 - 2 * p)).toFixed(3)); pad.classList.toggle('shut', p >= 1); };
     });
   }
 
   // 2. kinetic type: huge rows that slide against each other with the scroll
   function kinetic() {
     const rows = $$('.kin-row'); if (!rows.length) return;
+    let ws = null; addEventListener('resize', () => { ws = null; });
     onScroll(() => {
-      for (const r of rows) {
-        const band = r.parentElement; if (!onScreen(band, 200)) continue;
-        const b = band.getBoundingClientRect(); const k = Number(r.dataset.k || 0.5);
-        const base = -(r.offsetWidth - innerWidth) / 2;
-        r.style.transform = `translate3d(${(base + (b.top + b.height / 2 - innerHeight / 2) * k).toFixed(1)}px,0,0)`;
-      }
+      if (!ws) ws = rows.map((r) => r.offsetWidth);
+      const out = [];
+      rows.forEach((r, i) => {
+        const b = r.parentElement.getBoundingClientRect(); if (!(b.bottom > -200 && b.top < innerHeight + 200)) return;
+        const k = Number(r.dataset.k || 0.5), base = -(ws[i] - innerWidth) / 2;
+        out.push([r, `translate3d(${(base + (b.top + b.height / 2 - innerHeight / 2) * k).toFixed(1)}px,0,0)`]);
+      });
+      return () => { for (const [r, v] of out) if (r._t !== v) { r._t = v; r.style.transform = v; } };
     });
   }
 
@@ -105,13 +116,18 @@
     const C = ['#e2b454', '#cfd8dc', '#2fbf7f', '#96ebbe'];
     const coins = Array.from({ length: 12 }, (_, i) => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', i % 3 ? 4.5 : 6.5); c.setAttribute('class', 'rcoin'); c.style.fill = C[i % 4]; svg.insertBefore(c, $('#rideDot')); return { c, off: i / 12, sp: 0.08 + (i % 4) * 0.014 }; });
     let vis = false; new IntersectionObserver((es) => { vis = es[0].isIntersecting; }).observe(sec);
+    // the path never changes shape, so its points are sampled once and the coins read them from a table
+    const NS_ = 720; let LUT = null;
+    const at = (d) => { if (!LUT) { LUT = new Float32Array((NS_ + 1) * 2); for (let i = 0; i <= NS_; i++) { const p = path.getPointAtLength((L * i) / NS_); LUT[i * 2] = p.x; LUT[i * 2 + 1] = p.y; } }
+      const u = Math.max(0, Math.min(NS_, (d / L) * NS_)), i = Math.min(NS_ - 1, Math.floor(u)), f = u - i;
+      return { x: LUT[i * 2] + (LUT[i * 2 + 2] - LUT[i * 2]) * f, y: LUT[i * 2 + 1] + (LUT[i * 2 + 3] - LUT[i * 2 + 1]) * f }; };
     const frame = (t) => {
       requestAnimationFrame(frame);
       if (!vis || document.hidden || innerWidth <= 980) return;
       const q = Math.min(1, (Number(sec.style.getPropertyValue('--p')) || 0) * 1.08);
       for (const k of coins) {
         const f = (t / 1000 * k.sp + k.off) % 1, d = f * L * Math.max(0.03, q);
-        const pt = path.getPointAtLength(d); k.c.setAttribute('cx', pt.x.toFixed(1)); k.c.setAttribute('cy', pt.y.toFixed(1));
+        const pt = at(d); k.c.setAttribute('cx', pt.x.toFixed(1)); k.c.setAttribute('cy', pt.y.toFixed(1));
         k.c.style.opacity = q < 0.03 ? 0 : (Math.sin(f * Math.PI) * 0.95).toFixed(2);
       }
     };
@@ -144,9 +160,10 @@
     onScroll(() => {
       if (!onScreen(grid, 300)) return;
       const rs = cards.map((c) => c.getBoundingClientRect());
-      cards.forEach((c, i) => {
+      return () => cards.forEach((c, i) => {
         let n = 0; for (let j = i + 1; j < cards.length; j++) if (rs[j].top < rs[i].top + rs[i].height * 0.5) n++;
-        c.style.scale = n ? (1 - n * 0.04).toFixed(3) : ''; c.style.filter = n ? `brightness(${(1 - n * 0.13).toFixed(2)})` : '';
+        const sc = n ? (1 - n * 0.04).toFixed(3) : '', fl = n ? `brightness(${(1 - n * 0.13).toFixed(2)})` : '';
+        if (c._sc !== sc) { c._sc = sc; c.style.scale = sc; } if (c._fl !== fl) { c._fl = fl; c.style.filter = fl; }
       });
     });
   }
@@ -157,10 +174,8 @@
     grid.classList.add('deal');
     onScroll(() => {
       if (!onScreen(grid, 300)) return;
-      for (const c of grid.children) {
-        const r = c.getBoundingClientRect(); const p = clamp((innerHeight * 1.02 - r.top) / (innerHeight * 0.62));
-        c.style.setProperty('--pe', (1 - Math.pow(1 - p, 3)).toFixed(3));
-      }
+      const cs = [...grid.children], vs = cs.map((c) => { const p = clamp((innerHeight * 1.02 - c.getBoundingClientRect().top) / (innerHeight * 0.62)); return (1 - Math.pow(1 - p, 3)).toFixed(3); });
+      return () => cs.forEach((c, i) => { if (c._pe !== vs[i]) { c._pe = vs[i]; c.style.setProperty('--pe', vs[i]); } });
     });
   }
 

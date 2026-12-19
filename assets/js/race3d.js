@@ -8,7 +8,10 @@ import { RoomEnvironment } from '../vendor/three/RoomEnvironment.js';
 const host = document.getElementById('race'), mount = document.getElementById('raceGL');
 if (host && mount) {
   let started = false;
-  new IntersectionObserver((es) => { if (es[0].isIntersecting && !started) { started = true; init().catch((e) => { console.warn('[stable race]', e.message); mount.classList.add('fail'); }); } }, { rootMargin: '1200px 0px' }).observe(host);
+  const go = () => { if (started) return; started = true; init().catch((e) => { console.warn('[stable race]', e.message); mount.classList.add('fail'); }); };
+  new IntersectionObserver((es) => { if (es[0].isIntersecting) go(); }, { rootMargin: '1200px 0px' }).observe(host);
+  // build the race while the page is idle after loading, so the work is done before anyone scrolls down to it
+  addEventListener('load', () => { const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); idle(go, { timeout: 3500 }); });
 }
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -26,7 +29,10 @@ async function init() {
   try { await document.fonts.load('700 60px ' + mono); } catch (e) { /* draw with the fallback */ }
 
   const renderer = new THREE.WebGLRenderer({ antialias: !small, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(small ? 1 : 1.5, devicePixelRatio || 1));
+  // resolution adapts: it starts sharp and steps down while frames run slow on this machine, then back up when they are quick again
+  const PR_MAX = Math.min(small ? 1 : 1.5, devicePixelRatio || 1), PR_MIN = Math.min(PR_MAX, small ? 0.75 : 1);
+  let pr = PR_MAX, slow = 0, quick = 0;
+  renderer.setPixelRatio(pr);
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = !small; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   mount.appendChild(renderer.domElement);
@@ -110,7 +116,9 @@ async function init() {
   const EYE = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.25 });
   const LANES = [-3.6, -1.2, 1.2, 3.6], LEAD = [0.35, -0.25, 0.1, -0.45];
   const loader = new GLTFLoader(); const horses = [];
-  const gltfs = await Promise.all([0, 1, 2, 3].map(() => loader.loadAsync('assets/models/horse.glb')));
+  // one download, four independent horses (each parse makes its own skeleton and animation)
+  const glb = await (await fetch('assets/models/horse.glb')).arrayBuffer();
+  const gltfs = await Promise.all([0, 1, 2, 3].map(() => loader.parseAsync(glb, 'assets/models/')));
   gltfs.forEach((gltf, i) => {
     const root = gltf.scene;
     root.traverse((o) => {
@@ -162,7 +170,10 @@ async function init() {
   function frame() {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, clock.getDelta());
-    if (!visible || document.hidden) return;
+    if (!visible || document.hidden) { slow = 0; quick = 0; return; }
+    if (dt > 0.024) { slow++; quick = 0; } else if (dt < 0.0175) { quick++; if (slow) slow--; }
+    if (slow > 40 && pr > PR_MIN) { pr = Math.max(PR_MIN, pr - 0.25); renderer.setPixelRatio(pr); renderer.setSize(W, H, false); slow = 0; }
+    else if (quick > 300 && pr < PR_MAX) { pr = Math.min(PR_MAX, pr + 0.25); renderer.setPixelRatio(pr); renderer.setSize(W, H, false); quick = 0; }
     t += RM ? 0 : dt;
     const p = progress(), target = storyAt(p);
     ts += (target - ts) * (RM ? 1 : 1 - Math.exp(-dt * 7));
@@ -212,6 +223,9 @@ async function init() {
     if (bar) bar.style.transform = `scaleX(${p.toFixed(4)})`;
     renderer.render(scene, cam);
   }
+  // compile every shader in parallel before the first frame, then draw once so textures are on the GPU: no stall when it scrolls in
+  try { if (renderer.compileAsync) await renderer.compileAsync(scene, cam); } catch (e) { /* the first frame compiles instead */ }
+  renderer.render(scene, cam);
   requestAnimationFrame(frame);
 
   // live prices on the four close-ups

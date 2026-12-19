@@ -21,8 +21,15 @@
     const hot = { gold: 'var(--gold)', silver: 'var(--silver)', oil: 'var(--oil)', dollars: 'var(--usd)', stable: 'var(--mint)' };
     el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => { const k = w.toLowerCase().replace(/[^a-z]/g, ''); return `<span class="mw"${hot[k] ? ` style="--hc:${hot[k]}"` : ''}>${w}</span>`; }).join(' ');
     const ws = $$('.mw', el);
-    const paint = () => { const H = innerHeight; for (const w of ws) { const t = w.getBoundingClientRect().top; w.style.setProperty('--lit', RM ? 1 : clamp((H * 0.78 - t) / (H * 0.3)).toFixed(3)); } };
-    addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true }); addEventListener('resize', paint); paint();
+    let queued = false, near = true;
+    const paint = () => {
+      queued = false; if (!near) return; const H = innerHeight;
+      const ts = ws.map((w) => w.getBoundingClientRect().top);
+      ws.forEach((w, i) => { const v = RM ? '1' : clamp((H * 0.78 - ts[i]) / (H * 0.3)).toFixed(3); if (w._lit !== v) { w._lit = v; w.style.setProperty('--lit', v); } });
+    };
+    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+    new IntersectionObserver((es) => { near = es[0].isIntersecting; if (near) ask(); }, { rootMargin: '50% 0px' }).observe(el);
+    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); paint();
   }
 
   // ---------- converter
@@ -186,8 +193,14 @@
     const nav = $('#dots'); if (!nav) return;
     const S = [['top', 'Top'], ['manifesto', 'Why'], ['trenches', 'Trenches'], ['race', 'Race'], ['pools', 'Pools'], ['ride', 'How'], ['arb', 'Engine'], ['payday', 'Payday'], ['live', 'Live'], ['wallet', 'Wallet'], ['ledger', 'Ledger'], ['status', 'Board'], ['papers', 'Papers'], ['lock', 'Lock'], ['rules', 'Rules'], ['risks', 'Risks'], ['words', 'Words'], ['faq', 'FAQ']].filter(([id]) => document.getElementById(id));
     nav.innerHTML = S.map(([id, t]) => `<a href="#${id}" data-id="${id}"><span>${t}</span></a>`).join('');
-    const paint = () => { let cur = S[0][0]; for (const [id] of S) { const el = document.getElementById(id); if (el.getBoundingClientRect().top < innerHeight * 0.5) cur = id; } $$('a', nav).forEach((a) => a.classList.toggle('on', a.dataset.id === cur)); nav.classList.toggle('show', scrollY > innerHeight * 0.5); };
-    addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true }); paint();
+    const els = S.map(([id]) => document.getElementById(id)), links = $$('a', nav); let queued = false, last = '';
+    const paint = () => {
+      queued = false; let cur = S[0][0]; const H = innerHeight * 0.5, tops = els.map((el) => el.getBoundingClientRect().top);
+      tops.forEach((t, i) => { if (t < H) cur = S[i][0]; });
+      if (cur !== last) { last = cur; links.forEach((a) => a.classList.toggle('on', a.dataset.id === cur)); }
+      nav.classList.toggle('show', scrollY > innerHeight * 0.5);
+    };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(paint); } }, { passive: true }); paint();
   }
 
   // ---------- ripples on every button

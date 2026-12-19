@@ -32,64 +32,84 @@
   }
 
   // ---- scroll scenes
-  function progress(el) { const r = el.getBoundingClientRect(); const span = el.offsetHeight - innerHeight; return span > 0 ? clamp(-r.top / span) : clamp(1 - r.top / innerHeight); }
+  // Every frame reads all the geometry it needs first (one layout at most), then writes. Sizes that only change on resize
+  // or when content loads are measured then, not per frame. Values that did not change are not written again.
   const desktop = () => innerWidth > 980;
+  const $id = (id) => document.getElementById(id);
+  const NAV = ['pools', 'ride', 'payday', 'wallet', 'ledger', 'papers', 'faq'];
+  const S = {}; // cached sizes
+  function sizes() {
+    const hero = document.querySelector('.hero'), track = $id('track');
+    S.heroH = hero ? hero.offsetHeight : 0; S.trackW = track ? track.scrollWidth : 0; S.max = document.documentElement.scrollHeight - innerHeight;
+    for (const id of ['trenches', 'pools', 'ride']) { const el = $id(id); S[id] = el ? el.offsetHeight : 0; }
+  }
+  const prog = (top, h) => { const span = h - innerHeight; return span > 0 ? clamp(-top / span) : clamp(1 - top / innerHeight); };
+  const W = new WeakMap(); // last written value per element and key
+  const put = (el, k, v) => { if (!el) return; let m = W.get(el); if (!m) W.set(el, (m = {})); if (m[k] === v) return; m[k] = v; if (k[0] === '-') el.style.setProperty(k, v); else el.style[k] = v; };
 
-  function hero(p0) {
-    const bg = document.getElementById('heroBg'), hero = document.querySelector('.hero'); if (!hero) return;
-    const y = scrollY, h = hero.offsetHeight; if (y > h * 1.2) return;
-    if (bg) bg.style.transform = `translate3d(0,${y * 0.28}px,0) scale(${1 + y / h * 0.22})`;
-    hero.querySelector('.hero-in').style.setProperty('--hy', (y * 0.18) + 'px');
-    hero.querySelector('.hero-in').style.setProperty('--ho', String(clamp(1 - y / (h * 0.9))));
+  function measure() {
+    const g = { y: scrollY, H: innerHeight, desk: desktop() };
+    const track = $id('track'); if (track) S.trackW = track.scrollWidth; // stalls can be added later, so this one is read every frame
+    for (const id of ['trenches', 'pools', 'ride', 'end', ...NAV]) { const el = $id(id); g[id] = el ? el.getBoundingClientRect().top : null; }
+    if (g.desk && g.ride != null) { // the payout path: the point is read now, with the rest of the geometry
+      const on = $id('rpOn'); if (on) { if (!rideLen) { rideLen = on.getTotalLength(); on.style.strokeDasharray = rideLen; }
+        const p = prog(g.ride, S.ride), q = clamp(p * 1.08); g.rp = p; g.rq = q; const near = g.ride < g.H && g.ride + S.ride > 0;
+        g.pt = near || !W.has(on) ? on.getPointAtLength(rideLen * q) : null; }
+    }
+    return g;
   }
-  function duel() {
-    const s = document.getElementById('trenches'); if (!s || !desktop()) return;
-    const p = progress(s); s.style.setProperty('--p', p.toFixed(3));
-    const split = 50 - clamp((p - 0.08) / 0.84) * 24; s.querySelector('.duel-in').style.setProperty('--split', split + '%');
-    s.querySelector('.calm').style.setProperty('--p', clamp(p * 1.4).toFixed(3));
-    s.querySelectorAll('.tile').forEach((t) => t.style.setProperty('--a', (1 + p * 5).toFixed(2) + 'px'));
+  function hero(g) {
+    const bg = $id('heroBg'), hero = document.querySelector('.hero'); if (!hero) return;
+    const y = g.y, h = S.heroH; if (y > h * 1.2) return;
+    if (bg) put(bg, 'transform', `translate3d(0,${y * 0.28}px,0) scale(${1 + y / h * 0.22})`);
+    const hi = hero.querySelector('.hero-in'); put(hi, '--hy', (y * 0.18) + 'px'); put(hi, '--ho', String(clamp(1 - y / (h * 0.9))));
   }
-  function stalls() {
-    const s = document.getElementById('pools'), track = document.getElementById('track'); if (!s || !track) return;
+  function duel(g) {
+    const s = $id('trenches'); if (!s || !g.desk || g.trenches == null) return;
+    const p = prog(g.trenches, S.trenches); put(s, '--p', p.toFixed(3));
+    const split = 50 - clamp((p - 0.08) / 0.84) * 24; put(s.querySelector('.duel-in'), '--split', split.toFixed(2) + '%');
+    put(s.querySelector('.calm'), '--p', clamp(p * 1.4).toFixed(3));
+    const a = (1 + p * 5).toFixed(2) + 'px'; s.querySelectorAll('.tile').forEach((t) => put(t, '--a', a));
+  }
+  function stalls(g) {
+    const s = $id('pools'), track = $id('track'); if (!s || !track) return;
     const items = [...track.children];
-    if (!desktop()) { items.forEach((it) => it.classList.add('on')); return; }
-    const p = progress(s); const max = track.scrollWidth - innerWidth;
-    track.style.setProperty('--tx', (-p * max).toFixed(1) + 'px');
+    if (!g.desk) { items.forEach((it) => it.classList.add('on')); return; }
+    const p = prog(g.pools, S.pools); const max = S.trackW - innerWidth;
+    put(track, '--tx', (-p * max).toFixed(1) + 'px');
     const idx = Math.round(p * (items.length - 1));
     items.forEach((it, i) => it.classList.toggle('on', i === idx));
     document.querySelectorAll('#stallDots i').forEach((d, i) => d.classList.toggle('on', i === idx));
   }
   let rideLen = 0;
-  function ride() {
-    const s = document.getElementById('ride'); if (!s || !desktop()) return;
-    const p = progress(s); s.style.setProperty('--p', p.toFixed(3));
-    const on = document.getElementById('rpOn'), dot = document.getElementById('rideDot');
-    if (on && !rideLen) { rideLen = on.getTotalLength(); on.style.strokeDasharray = rideLen; }
-    const q = clamp(p * 1.08);
-    if (on) { on.style.strokeDashoffset = String(rideLen * (1 - q)); const pt = on.getPointAtLength(rideLen * q); dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y); }
+  function ride(g) {
+    const s = $id('ride'); if (!s || !g.desk || g.rp == null) return;
+    const p = g.rp, q = g.rq; put(s, '--p', p.toFixed(3));
+    const on = $id('rpOn'), dot = $id('rideDot');
+    if (on) { put(on, 'strokeDashoffset', String(rideLen * (1 - q))); if (g.pt && dot) { dot.setAttribute('cx', g.pt.x); dot.setAttribute('cy', g.pt.y); } }
     const steps = [...document.querySelectorAll('#steps li')]; const k = Math.min(steps.length - 1, Math.floor(p * steps.length * 0.999));
     steps.forEach((li, i) => { li.classList.toggle('on', i === k); li.classList.toggle('done', i < k); });
     document.querySelectorAll('.node').forEach((n) => n.classList.toggle('on', Number(n.dataset.n) <= Math.min(4, Math.floor(q * 4.999))));
-    s.style.setProperty('--w', clamp((p - 0.78) / 0.15).toFixed(3));
+    put(s, '--w', clamp((p - 0.78) / 0.15).toFixed(3));
   }
-  function finish() {
-    const s = document.getElementById('end'); if (!s) return;
-    const r = s.getBoundingClientRect(); s.style.setProperty('--p', clamp(1 - r.top / innerHeight).toFixed(3));
+  function finish(g) {
+    const s = $id('end'); if (!s || g.end == null) return;
+    put(s, '--p', clamp(1 - g.end / g.H).toFixed(3));
   }
-  function racer() {
+  function racer(g) {
     const r = document.querySelector('#racer .sprite'); if (!r) return;
-    const max = document.documentElement.scrollHeight - innerHeight; const p = max > 0 ? scrollY / max : 0;
-    r.style.setProperty('--x', ((innerWidth - 50) * p).toFixed(1) + 'px');
-    document.getElementById('racer').style.opacity = scrollY > innerHeight * 0.6 ? '1' : '0';
+    const p = S.max > 0 ? g.y / S.max : 0;
+    put(r, '--x', ((innerWidth - 50) * p).toFixed(1) + 'px');
+    put($id('racer'), 'opacity', g.y > g.H * 0.6 ? '1' : '0');
   }
-  function nav() {
-    document.getElementById('nav').classList.toggle('solid', scrollY > 40);
-    const ids = ['pools', 'ride', 'payday', 'wallet', 'ledger', 'papers', 'faq']; let cur = null;
-    for (const id of ids) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < innerHeight * 0.45) cur = id; }
-    document.querySelectorAll('.links a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + cur));
+  let navCur = undefined;
+  function nav(g) {
+    $id('nav').classList.toggle('solid', g.y > 40);
+    let cur = null; for (const id of NAV) if (g[id] != null && g[id] < g.H * 0.45) cur = id;
+    if (cur !== navCur) { navCur = cur; document.querySelectorAll('.links a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + cur)); }
   }
   let ticking = false;
-  function onScroll() { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; hero(); duel(); stalls(); ride(); finish(); racer(); nav(); }); }
+  function onScroll() { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; if (S.max == null) sizes(); const g = measure(); hero(g); duel(g); stalls(g); ride(g); finish(g); racer(g); nav(g); }); }
   FX.tick = onScroll;
 
   // ---- count-up numbers: el.dataset.to (number), el.dataset.fmt (function name on FX.fmt)
@@ -118,8 +138,10 @@
 
   FX.start = () => {
     streaks(); FX.reveal();
-    addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', () => { rideLen = 0; onScroll(); });
-    onScroll();
+    addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', () => { rideLen = 0; sizes(); onScroll(); });
+    // content that loads later (prices, stalls, the board) changes heights: measure again when the page size changes
+    if (window.ResizeObserver) { let q = false; new ResizeObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; sizes(); onScroll(); }); }).observe(document.body); }
+    sizes(); onScroll();
     // sprite frame width follows the element's size
     const fit = () => document.querySelectorAll('.sprite').forEach((s) => { const h = s.clientHeight || 26; const fw = h * 6580 / 277 / 14; s.style.setProperty('--fw', fw.toFixed(2) + 'px'); s.style.width = fw.toFixed(2) + 'px'; });
     fit(); addEventListener('resize', fit);

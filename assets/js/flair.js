@@ -8,9 +8,12 @@
   // a thin rail across the top that fills as you scroll; also publishes scrollY as --sy for the track rails
   function rail() {
     const r = document.createElement('div'); r.className = 'prog'; r.setAttribute('aria-hidden', 'true'); document.body.appendChild(r);
-    let queued = false;
-    const paint = () => { queued = false; const h = document.documentElement.scrollHeight - innerHeight; r.style.transform = `scaleX(${h > 0 ? Math.min(1, scrollY / h).toFixed(4) : 0})`; document.documentElement.style.setProperty('--sy', String(Math.round(scrollY))); };
-    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(paint); } }, { passive: true }); addEventListener('resize', paint); paint();
+    let queued = false, h = 0, last = '';
+    const measure = () => { h = document.documentElement.scrollHeight - innerHeight; };
+    const paint = () => { queued = false; const v = `scaleX(${h > 0 ? Math.min(1, scrollY / h).toFixed(4) : 0})`; if (v !== last) { last = v; r.style.transform = v; } };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(paint); } }, { passive: true });
+    addEventListener('resize', () => { measure(); paint(); }); if (window.ResizeObserver) new ResizeObserver(() => { measure(); paint(); }).observe(document.body);
+    measure(); paint();
   }
 
   // giant numerals behind each band, numbered by the section's place on the page, drifting slower than the page
@@ -21,7 +24,18 @@
     if (RM) return;
     let queued = false;
     const fin = document.getElementById('end');
-    const paint = () => { queued = false; for (const b of bands) { const r = b.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; b.firstElementChild.style.transform = `translate3d(0,${(r.top * -0.22).toFixed(1)}px,0)`; b.style.setProperty('--bt', r.top.toFixed(0)); } if (fin) fin.style.setProperty('--bt', fin.getBoundingClientRect().top.toFixed(0)); };
+    const box = (h) => h._fl || (h._fl = h.querySelector(':scope > .floaters'));
+    const rail = (h) => h._rl || (h._rl = h.querySelector(':scope > .rails'));
+    const paint = () => {
+      queued = false; const H = innerHeight, sy = String(Math.round(scrollY));
+      const rs = bands.map((b) => b.getBoundingClientRect()), fr = fin ? fin.getBoundingClientRect() : null;
+      bands.forEach((b, i) => {
+        const r = rs[i]; if (r.bottom < 0 || r.top > H) return; const bt = r.top.toFixed(0);
+        b.firstElementChild.style.transform = `translate3d(0,${(r.top * -0.22).toFixed(1)}px,0)`;
+        const f = box(b); if (f) f.style.setProperty('--bt', bt); const l = rail(b); if (l) l.style.setProperty('--sy', sy);
+      });
+      if (fr && fr.bottom >= 0 && fr.top <= H) { const f = box(fin); if (f) f.style.setProperty('--bt', fr.top.toFixed(0)); }
+    };
     addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(paint); } }, { passive: true }); paint();
   }
 
@@ -69,5 +83,11 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', () => { rail(); numerals(); rails(); kicks(); glossCycle(); board(); floaters(); });
+  function sleepers() {
+    if (!window.IntersectionObserver) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('zz', !e.isIntersecting)), { rootMargin: '300px 0px' });
+    $$('main > section, footer').forEach((s) => io.observe(s));
+  }
+
+  document.addEventListener('DOMContentLoaded', () => { rail(); numerals(); rails(); kicks(); glossCycle(); board(); floaters(); sleepers(); });
 })();
