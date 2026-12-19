@@ -1,8 +1,12 @@
 /* STABLE — emerald duotone, cream script, low-poly metal. */
-@font-face{font-family:Damion;src:url(../fonts/damion.ttf) format('truetype');font-display:swap}
-@font-face{font-family:Instrument;src:url(../fonts/instrument.ttf) format('truetype');font-display:swap}
-@font-face{font-family:Manrope;src:url(../fonts/manrope.ttf) format('truetype');font-weight:200 800;font-display:swap}
-@font-face{font-family:JBM;src:url(../fonts/jbmono.ttf) format('truetype');font-weight:100 800;font-display:swap}
+@font-face{font-family:Damion;src:url(../fonts/damion.woff2) format('woff2'),url(../fonts/damion.ttf) format('truetype');font-display:swap}
+@font-face{font-family:Instrument;src:url(../fonts/instrument.woff2) format('woff2'),url(../fonts/instrument.ttf) format('truetype');font-display:swap}
+@font-face{font-family:Manrope;src:url(../fonts/manrope.woff2) format('woff2'),url(../fonts/manrope.ttf) format('truetype');font-weight:200 800;font-display:swap}
+@font-face{font-family:JBM;src:url(../fonts/jbmono.woff2) format('woff2'),url(../fonts/jbmono.ttf) format('truetype');font-weight:100 800;font-display:swap}
+/* scroll-driven values: registered as non-inherited, so changing one restyles only the element that reads it */
+@property --vel{syntax:'<number>';inherits:false;initial-value:0}
+@property --sy{syntax:'<number>';inherits:false;initial-value:0}
+@property --cp{syntax:'<number>';inherits:false;initial-value:1}
 :root{
   --ink:#010705;--night:#020c08;--deep:#04170f;--forest:#062a1c;--emerald:#0a5c3a;--jade:#16a868;--mint:#96ebbe;
   --cream:#f6eedc;--cream2:#e7dcc3;--mute:rgba(246,238,220,.62);--faint:rgba(246,238,220,.38);--line:rgba(150,235,190,.14);
@@ -25,7 +29,7 @@ h2{font:400 clamp(40px,6.2vw,92px)/.98 var(--serif);letter-spacing:-.02em;margin
 h3{font:700 17px/1.3 var(--sans);letter-spacing:-.01em}
 .kick{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
 .lede{max-width:64ch;color:var(--mute);font-size:16.5px}
-.grain{position:fixed;inset:-50%;z-index:90;pointer-events:none;background:url(../img/grain.png);opacity:.55;animation:grain 1s steps(6) infinite;mix-blend-mode:overlay}
+.grain{position:fixed;inset:-10%;z-index:90;pointer-events:none;background:url(../img/grain.png);opacity:.55;animation:grain 1s steps(6) infinite;mix-blend-mode:overlay}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-2%)}60%{transform:translate(-2%,-4%)}80%{transform:translate(4%,2%)}100%{transform:translate(0,0)}}
 
 /* buttons */
@@ -447,12 +451,12 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 .risk,.calc-out{position:relative}
 .paper.tilt:after,.risk.tilt:after,.calc-out.tilt:after{opacity:1}
 /* gold dust + pool rain */
-.dust{position:fixed;inset:0;width:100%;height:100%;z-index:88;pointer-events:none;mix-blend-mode:screen}
+.dust{position:fixed;inset:0;width:100%;height:100%;z-index:88;pointer-events:none}
 .rain{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .stall .info,.lockbadge{z-index:3}
 /* velocity on the marquee and ticker */
 .marq{transform:skewY(calc(var(--vel,0) * -1.6deg));transition:transform .25s}
-.marq-in{animation-duration:calc(26s - var(--vel,0) * 10s)}
+
 .ticker{transform:skewX(calc(var(--vel,0) * -8deg))}
 /* herds crossing bands */
 .herd-bg{z-index:0;opacity:var(--op,.2);bottom:4%}
@@ -765,3 +769,6 @@ html.lenis,html.lenis body{height:auto}
 .paper-grid.deal .paper:nth-child(even){translate:calc((1 - var(--pe,1)) * 70px) calc((1 - var(--pe,1)) * 110px)}
 @media (max-width:980px){.paper-grid.deal .paper,.paper-grid.deal .paper:nth-child(even){translate:0 calc((1 - var(--pe,1)) * 70px)}}
 @media (max-width:980px){.race .pin:after{background:linear-gradient(180deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.28) 26%,transparent 48%),linear-gradient(180deg,transparent 50%,rgba(4,21,14,.86) 86%),radial-gradient(ellipse 78% 72% at 50% 55%,transparent 55%,rgba(0,0,0,.5) 100%)}}
+/* performance: no grain layer on touch screens; CSS animations sleep while their section is off screen (flair.js adds .zz) */
+@media (max-width:980px),(pointer:coarse){.grain{display:none}}
+.zz,.zz *,.zz *:before,.zz *:after{animation-play-state:paused!important}
